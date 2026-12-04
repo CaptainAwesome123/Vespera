@@ -503,6 +503,25 @@ nicht mehr, dann bleibt das Artefakt ohne die großen Dateien und nur GitHub Pag
 
 ## Prüfen und bauen
 
+**Neuaufbau Schritt 1: Messlatte.** Ein Befehl für alle Prüfungen, ohne zweites Terminal (der Server läuft im Prozess,
+three.js kommt aus `node_modules`):
+
+```
+npm install                        # einmal: acorn + three 0.147.0 für die Tests
+npm test -- --nur-module           # nur die Modulprüfung (Sekunden)
+npm test -- kontor bahn            # einzelne Tests aus tools/*-test.js; ohne Namen alle (dauert im Software-Renderer Stunden)
+npm run messen                     # PC: 6 feste Orte, Vergleich mit tools/budget.json, Code 1 bei Überschreitung
+npm run messen:handy               # dasselbe im Handy-Modus (MOBILE)
+npm run messen -- --festlegen      # aktuelle Werte als Budget speichern (nur bewusst, im PR begründen)
+```
+
+Geprüft werden Zeichenaufrufe, Dreiecke, Geometrien, Texturen, Shader-Programme, Speicher und (grob) die Ladezeit.
+`spielMs` ist die Zeit für Spiel-JavaScript je Bild vor dem Zeichnen (`vespera.shared.spielMs`, gesetzt in `frame()`);
+sie hängt von der Maschine ab und wird nur angezeigt, zum Vergleich zweier Stände nacheinander auf derselben Maschine.
+Ergebnisse liegen in `out/` (`mess-pc.json`, `mess-handy.json`, `testlauf.json`, `test-<name>.log`).
+
+Ältere Einzelaufrufe:
+
 ```
 python3 -m http.server 8765                      # dann http://localhost:8765/
 node tools/test.js http://localhost:8765/ out/desk          # Desktop; Messwerte in out/desk.json

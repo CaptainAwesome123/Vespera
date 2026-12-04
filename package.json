@@ -1,0 +1,15 @@
+{
+  "name": "vespera",
+  "private": true,
+  "description": "Vespera – Art-Déco-Stadt in der Polarnacht (three.js, Browser)",
+  "scripts": {
+    "pruefen": "node tools/check-modules.js .",
+    "test": "node tools/lauf.js",
+    "messen": "node tools/messen.js",
+    "messen:handy": "node tools/messen.js --handy"
+  },
+  "devDependencies": {
+    "acorn": "^8.14.0",
+    "three": "0.147.0"
+  }
+}

@@ -44,23 +44,28 @@ const SPOTS = [
   try { await p.waitForFunction(() => { const e = document.getElementById('enter'); return e && !e.disabled; }, null, { timeout: 300000, polling: 500 }); result.readyMs = Date.now() - t0; console.log('bereit nach', result.readyMs, 'ms'); }
   catch (e) { console.log('ZEITÜBERSCHREITUNG beim Aufbau'); }
   if (logs.some(l => l.startsWith('PAGEERROR'))) { console.log('FEHLER beim Aufbau:\n' + logs.join('\n')); fs.writeFileSync(out + '.json', JSON.stringify(result, null, 1)); await b.close(); process.exit(1); }
-  // Messung: Draw Calls des ganzen Bildes (alle Passes), Grafikobjekte, JS-Heap, Bildzeit über 2 Bilder.
+  // Messung: Draw Calls des ganzen Bildes (alle Passes), Grafikobjekte, JS-Heap, Bildzeit und Spiel-JavaScript über BILDER Bilder.
   // Im Software-Renderer (swiftshader) sind Bildzeiten nur als Vergleich zwischen zwei Ständen brauchbar.
-  const measure = () => p.evaluate(() => new Promise(res => {
+  const BILDER = Math.max(3, +(process.env.BILDER || 3));   // Bilder je Messung (mehr = ruhigere Werte, dauert länger)
+  const measure = () => p.evaluate(BILDER => new Promise(res => {
     const V = typeof vespera !== 'undefined' ? vespera : { renderer, scene, camera, player };
-    const r = V.renderer; r.info.autoReset = false; let n = 0, t0 = 0, last = 0, best = 1e9, calls = 0, tris = 0;
+    const r = V.renderer; r.info.autoReset = false; let n = 0, t0 = 0, calls = 0, tris = 0, spiel = 0, spielMax = 0;
+    // Neuaufbau Schritt 1: spielMs = Spiel-JavaScript je Bild vor dem Zeichnen (shared.spielMs aus frame()),
+    // verlässlicher als die Bildzeit, weil swiftshader das Zeichnen in einem anderen Prozess erledigt
+    const N = BILDER;
     (function tick(t) {
       if (n === 0) { r.info.reset(); t0 = t; }
-      else { best = Math.min(best, t - last); calls = Math.max(calls, r.info.render.calls); tris = Math.max(tris, r.info.render.triangles); r.info.reset(); }
-      last = t;
-      if (++n < 3) return requestAnimationFrame(tick);
+      else { calls = Math.max(calls, r.info.render.calls); tris = Math.max(tris, r.info.render.triangles); r.info.reset();
+        const sm = V.shared && V.shared.spielMs || 0; spiel += sm; spielMax = Math.max(spielMax, sm); }
+      if (++n < N) return requestAnimationFrame(tick);
       r.info.autoReset = true;
       const m = performance.memory; let vis = 0; V.scene.traverse(o => { if (o.visible !== false && (o.isMesh || o.isPoints || o.isLine)) vis++; });
       res({ calls, triangles: tris, geometries: r.info.memory.geometries, textures: r.info.memory.textures, programs: r.info.programs.length,
-        heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, frameMsAvg: Math.round((t - t0) / (n - 1)), frameMsBest: Math.round(best), sceneObjects: vis,
+        heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, frameMsAvg: Math.round((t - t0) / (n - 1)),
+        spielMs: +(spiel / (n - 1)).toFixed(1), spielMsMax: +spielMax.toFixed(1), sceneObjects: vis,
         chunks: V.chunkStats ? { ...V.chunkStats } : undefined, assets: V.assetStats ? { ...V.assetStats } : undefined, pixelRatio: r.getPixelRatio() });
-    })(0);
-  }));
+    })(performance.now());   // vorher (0): die erste Bildzeit lief ab Seitenstart
+  }), BILDER);
   const only = process.env.SPOTS ? process.env.SPOTS.split(',') : null;   // SPOTS=menue,hafen -> nur diese Punkte
   for (const s of SPOTS) {
     if (only && !only.includes(s.name)) continue;
@@ -72,6 +77,8 @@ const SPOTS = [
       }, s);
       if (s.key) await p.keyboard.press(s.key);
       await p.waitForTimeout(1500);
+      // Neuaufbau Schritt 1: warten, bis die Zellen um den Ort fertig gebaut sind (höchstens 20 s), sonst schwanken die Zahlen
+      await p.waitForFunction(() => !window.vespera || !vespera.chunkStats || !vespera.chunkStats.pending, null, { timeout: 20000, polling: 250 }).catch(() => {});
       if (s.key) console.log(s.name, await p.evaluate(() => { const V = vespera, pm = V.playerModel; return JSON.stringify({ view: pm.view, modelVisible: !!(pm.mesh && pm.mesh.visible), camBehind: +V.camera.position.distanceTo(V.player.p).toFixed(2) }); }));
     } else await p.waitForTimeout(1000);
     if (s.loose) console.log(s.name, await p.evaluate(async () => {

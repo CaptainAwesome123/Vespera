@@ -46,7 +46,7 @@ export const T = THREE;
 // V77: Schalter der Grundsanierung; ?alt schaltet beides aus (zum Vergleichen)
 export const TREE = { skip: false, single: !/[?&]alt\b/.test(location.search), ok: !/[?&]alt\b/.test(location.search) };
 // Zustand, den mehrere Dateien schreiben (frühere gemeinsame Variablen der einen großen Datei)
-export const shared = { SINK: undefined, carBodyGeo: undefined, carMesh: undefined, carMeshHi: undefined, carCmp: undefined, carLights: undefined, parkedTimer: undefined, bloomOn: undefined, lastDistrict: undefined, districtTimer: undefined, toastTimer: undefined, sayTimer: undefined, last: undefined };
+export const shared = { SINK: undefined, carBodyGeo: undefined, carMesh: undefined, carMeshHi: undefined, carCmp: undefined, carLights: undefined, parkedTimer: undefined, bloomOn: undefined, lastDistrict: undefined, districtTimer: undefined, toastTimer: undefined, sayTimer: undefined, last: undefined, spielMs: 0 };
 export const $ = id => document.getElementById(id);
 
 /* ---------- Zufall mit festem Startwert: jede Sitzung dieselbe Stadt ---------- */
