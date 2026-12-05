@@ -200,7 +200,7 @@ export function fogAddScan() {
 /* ---------- Mondschatten (nur am PC): Gebäude und Autos werfen lange Schatten auf Straße und Gehweg ---------- */
 export function setupShadows() {
   if (LOW || new URLSearchParams(location.search).has('ohneSchatten')) return;   // V38: Mondschatten nur in der hohen Qualitätsstufe
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE_REV >= 180 ? T.PCFShadowMap : T.PCFSoftShadowMap;   // Schritt 3: in 0.187 ist PCF weich, PCFSoft entfällt renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE_REV >= 180 ? T.PCFShadowMap : T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // Schritt 3: in 0.187 ist PCF weich, PCFSoft entfällt
   moonLight.castShadow = true;
   const sh = moonLight.shadow, c = sh.camera;
   sh.mapSize.set(2048, 2048); c.left = c.bottom = -150; c.right = c.top = 150; c.near = 10; c.far = 2200; c.updateProjectionMatrix();

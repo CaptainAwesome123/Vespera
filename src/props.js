@@ -87,7 +87,7 @@ export function setupStreetLayers() {
         if (lod === 0 && !MOBILE && !LOW) { const c = instanced(coneGeo(h), coneMat(), list, (l, i, im) => { im.setMatrixAt(i, _pm.makeTranslation(l.x, l.y, l.z)); l._ims.push([im, i]); }); c.renderOrder = 3; c.userData.noRefl = true; g.add(c); }
       }
       // V57: die Zelle wechselt jetzt öfter die Detailstufe; gleich ins Spiegelbild aufnehmen (sonst erst beim nächsten reflSweep nach bis zu 4 s)
-      if (REFL.rt) { g.traverse(o => { if (!o.userData.noRefl) o.layers.enable(1); }); g.userData.reflSeen = true; }
+      if (REFL.rt) { if (lod === 0) g.traverse(o => { if (!o.userData.noRefl) o.layers.enable(1); }); g.userData.reflSeen = true; }   // Neuaufbau 4: ferne Laternen nicht spiegeln
       return g;
     },
     dispose() { /* Geometrien gehören den Vorlagen */ },

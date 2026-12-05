@@ -2318,6 +2318,7 @@ export function buildTrees() {
     const list = bySp[sp], G = treeGeos(sp), n = list.length;
     const mk = (geo, mat, tint) => { const im = new T.InstancedMesh(geo, mat, n); im.frustumCulled = false; im.count = 0; im.instanceMatrix.setUsage(T.DynamicDrawUsage); if (tint) { for (let i = 0; i < n; i++) im.setColorAt(i, c); im.userData.tint = true; } scene.add(im); return im; };
     const hi = [mk(G.bark, barkMat), mk(G.blobs, blobMat, true), mk(G.cards, leafMat, true)], lo = [mk(G.lo, loMat, true)];
+    lo[0].userData.spiegelKlein = true;   // Neuaufbau Schritt 4: ferne Baumkronen nicht ins Spiegelbild
     const pts = list.map(t => { q.setFromAxisAngle(up, rr() * 6.28); const s = t.s * (sp === 'cyp' ? 1.0 : 1.1); m.compose(new T.Vector3(t.x, t.y ?? 0.25, t.z), q, new T.Vector3(s, s * (0.9 + rr() * 0.2), s)); return { x: t.x, z: t.z, y: t.y ?? 0.25, m: m.clone(), c: new T.Color().setHSL(0.25 + rr() * 0.1, 0.3 + rr() * 0.25, sp === 'cyp' ? 0.32 : 0.4 + rr() * 0.2), taken: false }; });
     // V54: Mats und Formen merken, damit die Telekinese einen Baum als eigenen Körper herausreißen kann (physics.js treeBody)
     const bb = new T.Box3(); for (const g of [G.bark, G.blobs, G.cards]) { g.computeBoundingBox(); bb.union(g.boundingBox); }
