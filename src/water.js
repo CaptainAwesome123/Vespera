@@ -172,14 +172,31 @@ export function setupReflection() {
   // Was sich spiegeln soll: alles außer Kleinkram (Figuren, Autos, Möbel, Partikel); Wasser selbst nie
   const skip = REFL.skip = new Set();
   for (const c of [pedCrowd, interiorCrowd, VILLA.crowd]) if (c) for (const k in c.hi) { skip.add(c.hi[k].im); skip.add(c.lo[k].im); if (c.fa && c.fa[k]) skip.add(c.fa[k].im); }
-  scene.traverse(o => { if (!skip.has(o) && o !== harborWater && !o.userData.noRefl) o.layers.enable(1); });
+  scene.traverse(o => { if (!skip.has(o) && o !== harborWater && !o.userData.noRefl && !spiegelKlein(o)) o.layers.enable(1); });
+}
+// Neuaufbau Schritt 4: das Spiegelbild ist halb so groß und im Wasser oder Pflaster verschwommen. Dafür reichen die großen Formen
+// (Häuser, Leuchtleisten, Lichter, Himmel, Berge), wie bei einer Reflection Capture in Unreal mit grober Stufe. Figuren, geparkte Autos
+// und ferne Bäume (zusammen Millionen Dreiecke) bleiben draußen; Laternen und Stadtmöbel nur in der nahen Stufe.
+const KLEIN_IM_SPIEGEL = /^human$|carmodel/;
+const _ks = new T.Vector3();
+export function spiegelKlein(o) {
+  if (o.userData.spiegelKlein) return true;
+  // einzelne kleine Teile (unter 2,5 m Radius: Vasen, Leuchter, Zierrat) sind im halben, verschwommenen Bild unsichtbar
+  if (o.isMesh && !o.isInstancedMesh && o.geometry) {
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    o.updateWorldMatrix(true, false); _ks.setFromMatrixScale(o.matrixWorld);
+    if (g.boundingSphere && g.boundingSphere.radius * Math.max(_ks.x, _ks.y, _ks.z) < 2.5) return true;
+  }
+  const m = Array.isArray(o.material) ? o.material[0] : o.material;
+  return !!(m && m.customProgramCacheKey && KLEIN_IM_SPIEGEL.test(String(m.customProgramCacheKey())));
 }
 // V25: Laternen und Stadtmobiliar kommen später als Chunks dazu: alle paar Sekunden ins Spiegelbild aufnehmen (Ladeneinrichtung nicht, die sieht man draußen kaum)
 export const REFL_LAYERS = new Set(['lamps', 'furniture', 'props']);
 export function reflSweep() {
   if (!REFL.rt) return;
   for (const o of scene.children) if (o.isGroup && !o.userData.reflSeen && REFL_LAYERS.has(o.userData.chunk?.layer)) {
-    let n = 0; o.traverse(c => { n++; if (!REFL.skip.has(c) && !c.userData.noRefl) c.layers.enable(1); });
+    let n = 0; const fern = o.userData.chunk.lod > 0;   // Neuaufbau Schritt 4: ferne Stufe nicht spiegeln
+    o.traverse(c => { n++; if (!fern && !REFL.skip.has(c) && !c.userData.noRefl && !spiegelKlein(c)) c.layers.enable(1); });
     if (n > 1) o.userData.reflSeen = true;
   }
 }

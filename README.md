@@ -503,6 +503,11 @@ nicht mehr, dann bleibt das Artefakt ohne die großen Dateien und nur GitHub Pag
 
 ## Prüfen und bauen
 
+**Neuaufbau Schritt 4: Sichtbarkeit.** Messung je Objekt: Häuser sind schon ein einziger Aufruf; die Last liegt im zweiten
+Durchgang für das Spiegelbild (Wasser, nasses Pflaster). Das Spiegelbild zeigt jetzt nur große Formen: `spiegelKlein(o)` in
+`water.js` lässt Figuren, geparkte Autos (`carmodel`), ferne Baumkronen (`userData.spiegelKlein`), Einzelteile unter 2,5 m
+Radius und die ferne Stufe von Laternen und Stadtmöbeln weg. Mondschatten werden wieder nur jedes zweite Bild neu gezeichnet.
+
 **Neuaufbau Schritt 3: three.js 0.187.** three.js liegt jetzt im Repo unter `vendor/three/` (nur die Dateien, die das
 Spiel lädt) und kommt nicht mehr vom CDN. `?three=alt` lädt wie früher 0.147.0 von jsdelivr, zum Vergleich.
 - Versionsunterschiede fängt `core.js` an einer Stelle ab: `THREE_REV`, `srgb()`/`linear()` (statt `encoding`),
