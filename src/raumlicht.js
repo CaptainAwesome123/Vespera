@@ -16,7 +16,7 @@
    in sich zusammen (physics.js furnHide) und kehrt mit ihm zurück.
    Kein Import außer core.js, damit die Modulreihenfolge frei bleibt.
    ===================================================================== */
-import { T, mulberry32 } from './core.js';
+import { T, mulberry32, linear } from './core.js';
 import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 export const RL = { on: false, sh: [], li: [], ke: [], stats: { quads: 0, meshes: 0, kegel: 0 } };
@@ -258,7 +258,7 @@ export function roughTex(W, H, o = {}) {
   }
   g.globalAlpha = 1;
   for (const [u0, v0, u1, v1, v] of o.rects || []) { g.fillStyle = gray(v); g.fillRect(u0 * W, v0 * H, (u1 - u0) * W, (v1 - v0) * H); }
-  const t = new T.CanvasTexture(c); t.encoding = T.LinearEncoding;
+  const t = new T.CanvasTexture(c); linear(t);
   return t;
 }
 

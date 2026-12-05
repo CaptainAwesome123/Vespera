@@ -36,7 +36,7 @@ export function carModelMat(map, mr, nrm) {
   m.onBeforeCompile = sh => {
     // Lackmaske im Alpha der Farbe: 0 = Lack (Wagenfarbe), 1 = alles andere bleibt wie im Modell
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#ifdef USE_COLOR
-        diffuseColor.rgb *= mix(vColor, vec3(1.0), diffuseColor.a);
+        diffuseColor.rgb *= mix(vColor.rgb, vec3(1.0), diffuseColor.a);
       #endif
       diffuseColor.a = 1.0;`);
   };

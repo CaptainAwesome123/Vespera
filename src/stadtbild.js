@@ -1,4 +1,4 @@
-import { T, mulberry32, canvasTex, scene, MOON_DIR } from './core.js';
+import { T, mulberry32, canvasTex, scene, MOON_DIR, uvVerschieben } from './core.js';
 import { addSeg, addNeon, addGlow, spires } from './facade-shader.js';
 import { addCollider } from './people-skeleton.js';
 import { caps } from './entrances.js';
@@ -243,7 +243,7 @@ export function buildKronen(into = scene) {
   if (KRONEN.drums.length) {
     const geo = drumGeo(), voff = new Float32Array(KRONEN.drums.length);
     const mat = new T.MeshBasicMaterial({ map: drumTex(), color: new T.Color(1.15, 1.08, 0.98) });
-    mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRow;').replace('#include <uv_vertex>', '#include <uv_vertex>\n  vUv.y += aRow * 0.5;'); };
+    mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRow;').replace('#include <uv_vertex>', '#include <uv_vertex>\n' + uvVerschieben('vec2(0.0, aRow * 0.5)')); };
     mat.customProgramCacheKey = () => 'trommel76';
     const im = new T.InstancedMesh(geo, mat, KRONEN.drums.length);
     KRONEN.drums.forEach((d, i) => { im.setMatrixAt(i, m.makeScale(d.r, d.h, d.r).setPosition(d.x, d.y, d.z)); voff[i] = d.v ? 0 : 1; });

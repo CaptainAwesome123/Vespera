@@ -1,4 +1,4 @@
-import { shared, U, canvasTex, T, renderer, mergeGeos, geoView, snowy, STOFFE, HAUT } from './core.js';
+import { shared, U, canvasTex, T, renderer, mergeGeos, geoView, snowy, STOFFE, HAUT, srgb, THREE_REV } from './core.js';
 import { HL, FACE_ATLAS, FACE_MAT } from './people-model.js';
 import { mocapGLSL, MOCAP } from './mocap.js';
 import { TEXTUREN } from './texturen.js';
@@ -1264,8 +1264,8 @@ export const HUM_FS_COLOR = () => `
           float aa = clamp(1.6 - fwidth(vClP.y) * 260.0, 0.0, 1.0), aa2 = clamp(1.6 - fwidth(vClP.y) * 700.0, 0.0, 1.0);
           if (fab < 0.5) {
             // ferne Figuren und Teile ohne Stoffangabe: wie bisher nach Farbe
-            if (distance(vColor, vec3(0.88, 0.58, 0.42)) < 0.02) diffuseColor.rgb *= T5;
-            if (distance(vColor, vec3(0.07, 0.05, 0.04)) < 0.015 || distance(vColor, vec3(0.62, 0.5, 0.3)) < 0.015) diffuseColor.rgb = HC;
+            if (distance(vColor.rgb, vec3(0.88, 0.58, 0.42)) < 0.02) diffuseColor.rgb *= T5;
+            if (distance(vColor.rgb, vec3(0.07, 0.05, 0.04)) < 0.015 || distance(vColor.rgb, vec3(0.62, 0.5, 0.3)) < 0.015) diffuseColor.rgb = HC;
             if (vPnt > 0.5) { float pat = floor(idv / 1920.0); float weave = 0.95 + 0.07 * clH(floor(vClP * 420.0)) * aa; diffuseColor.rgb *= weave; }
           } else if (fab < 1.5) {
             // Haut: Hautton, Gesicht aus dem Atlas, feine Poren
@@ -1400,10 +1400,12 @@ ${STOFFE ? `              // V104: Pelz: dunkle Unterwolle, helle Grannenspitzen
 // V24: Licht auf der Haut. Diffuses Licht greift etwas um die Schattengrenze herum (Rot weiter als Blau), wie bei Haut,
 // in die Licht ein paar Millimeter eindringt; Glanzlicht bleibt wie es ist
 const SSS_W = HAUT ? 'vec3(0.5, 0.36, 0.28)' : 'vec3(0.4, 0.3, 0.25)';   // V119: Licht greift weiter um die Schattengrenze (weicher)
-const SSS_CHUNK = T.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+// Neuaufbau Schritt 3: ab three 0.157 heißen Normale und Diffusanteil anders (geometryNormal, diffuseBRDF)
+const SSS_NEU = THREE_REV >= 157;
+const SSS_CHUNK = T.ShaderChunk.lights_physical_pars_fragment.replace(SSS_NEU ? 'reflectedLight.directDiffuse += irradiance * diffuseBRDF;' : 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
   `vec3 irrD = irradiance; vec3 hW = ${SSS_W};
-  if (hSSS > 0.0) { float nl = dot(geometry.normal, directLight.direction); vec3 w = clamp((vec3(nl) + hW) / (vec3(1.0) + hW), 0.0, 1.0); irrD = mix(irradiance, pow(w, vec3(1.5)) * directLight.color * vec3(1.0, 0.96, 0.94), hSSS); }
-  reflectedLight.directDiffuse += irrD * BRDF_Lambert( material.diffuseColor );`);
+  if (hSSS > 0.0) { float nl = dot(${SSS_NEU ? 'geometryNormal' : 'geometry.normal'}, directLight.direction); vec3 w = clamp((vec3(nl) + hW) / (vec3(1.0) + hW), 0.0, 1.0); irrD = mix(irradiance, pow(w, vec3(1.5)) * directLight.color * vec3(1.0, 0.96, 0.94), hSSS); }
+  reflectedLight.directDiffuse += irrD * ${SSS_NEU ? 'diffuseBRDF' : 'BRDF_Lambert( material.diffuseColor )'};`);
 if (SSS_CHUNK === T.ShaderChunk.lights_physical_pars_fragment) console.warn('Hautlicht: Licht-Baustein von three.js nicht gefunden');
 // Glanz, Metall und Relief nach den Stoffarten
 const WHITE1 = (() => { const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
@@ -1421,7 +1423,7 @@ export function humanShader(sh) {
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (hRough >= 0.0) roughnessFactor = hRough;')
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n if (hMetal >= 0.0) metalnessFactor = hMetal;')
     .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec2 dh = vec2(dFdx(hB), dFdy(hB)) * 0.0022; normal = hPerturb(-vViewPosition, normal, dh, faceDirection); }')
-    .replace('totalEmissiveRadiance *= vColor * 3.0;', 'totalEmissiveRadiance *= hSSS > 0.5 ? diffuseColor.rgb * (2.4 + 2.2 * hRim) * vec3(1.0, 0.93, 0.88 - 0.1 * hRim) : vColor * 3.0;\n totalEmissiveRadiance += diffuseColor.rgb * hSpark * 6.0 + vec3(1.0, 0.9, 0.7) * hSpark * 0.6;');
+    .replace('totalEmissiveRadiance *= vColor.rgb * 3.0;', 'totalEmissiveRadiance *= hSSS > 0.5 ? diffuseColor.rgb * (2.4 + 2.2 * hRim) * vec3(1.0, 0.93, 0.88 - 0.1 * hRim) : vColor.rgb * 3.0;\n totalEmissiveRadiance += diffuseColor.rgb * hSpark * 6.0 + vec3(1.0, 0.9, 0.7) * hSpark * 0.6;');
 }
 
 // Aussehen einer Figur in einer Zahl: Gesicht (0-63), Hautton (5), Haarfarbe (6)
@@ -1505,15 +1507,15 @@ export function paintMat(o) {
   const m = stdMat({ ...o, vertexColors: true });
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `
-      vColor = vec3(1.0);
+      ${THREE_REV >= 151 ? "vColor = vec4(1.0);" : "vColor = vec3(1.0);"}
       #ifdef USE_COLOR
-        vColor = color;
+        vColor.rgb = color.rgb;
       #endif
       #ifdef USE_INSTANCING_COLOR
-        vColor = mix(vColor, instanceColor.xyz, step(2.97, color.r + color.g + color.b));
+        vColor.rgb = mix(vColor.rgb, instanceColor.xyz, step(2.97, color.r + color.g + color.b));
       #endif`);
     // Eigenleuchten folgt der Farbe: Haut bekommt warmes Laternenlicht, dunkle Mäntel kaum
-    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor * 3.0;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb * 3.0;');
   };
   return m;
 }
@@ -1532,7 +1534,7 @@ function plateTex() {
     g.fillText(txt[i], x + 64, y + 36);
     g.font = 'bold 9px Georgia, serif'; g.fillText('VESPERA', x + 64, y + 14);
   }
-  PLATE_TEX = new T.CanvasTexture(c); PLATE_TEX.encoding = T.sRGBEncoding; PLATE_TEX.anisotropy = 4;
+  PLATE_TEX = new T.CanvasTexture(c); srgb(PLATE_TEX); PLATE_TEX.anisotropy = 4;
   return PLATE_TEX;
 }
 // V74: opts.cut: Feld der vorderen Türen aussparen (dort sitzen bewegliche Türen, siehe cars.js DOOR)
@@ -1555,12 +1557,12 @@ export function carPaintMat(opts = {}) {
         objectNormal = normalize(objectNormal + nn * vDent * 1.6);
       }
       #endif`).replace('#include <color_vertex>', `
-      vColor = vec3(1.0);
+      ${THREE_REV >= 151 ? "vColor = vec4(1.0);" : "vColor = vec3(1.0);"}
       #ifdef USE_COLOR
-        vColor = color; vSrc = color;
+        vColor.rgb = color.rgb; vSrc = color;
       #endif
       #ifdef USE_INSTANCING_COLOR
-        vColor = mix(vColor, instanceColor.xyz, step(2.97, color.r + color.g + color.b));
+        vColor.rgb = mix(vColor.rgb, instanceColor.xyz, step(2.97, color.r + color.g + color.b));
       #endif
       vObjP = position; vObjN = normal;
       #ifdef USE_INSTANCING_COLOR

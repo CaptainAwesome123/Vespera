@@ -10,7 +10,7 @@
    werden die Zellen einmal neu gebaut (invalidateLayer). Fototexturen: applyTextures() hängt sie an
    die Materialien, die sich mit wantTexture() gemeldet haben (Belmont-Marmor, Gold, Fassaden-Backstein).
    ===================================================================== */
-import { T, U, MOBILE, LOW, snowyNeu } from './core.js';
+import { T, U, MOBILE, LOW, snowyNeu, linear } from './core.js';
 import { registerLayer, invalidateLayer } from './chunks.js';
 import { manifest, loadManifest, prepareModels, instanceModel, bakeModel, applyTextures, loadTexture, GOODS_AT } from './assets.js';
 import { STREET } from './serpentine.js';
@@ -166,7 +166,7 @@ export async function setupProps() {
   props.ready = true;
   applyTextures().catch(() => {});
   // Backstein für den Fassaden-Shader
-  if (manifest.textures['stone-color']) loadTexture('stone-color').then(t => { t.encoding = T.LinearEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; U.uStone.value = t; U.uStoneOn.value = 1; }).catch(() => {});
+  if (manifest.textures['stone-color']) loadTexture('stone-color').then(t => { linear(t); t.wrapS = t.wrapT = T.RepeatWrapping; U.uStone.value = t; U.uStoneOn.value = 1; }).catch(() => {});
   if (manifest.textures['brick-color']) loadTexture('brick-color').then(t => { t.wrapS = t.wrapT = T.RepeatWrapping; U.uBrick.value = t; U.uBrickOn.value = 1; }).catch(() => {});
   if (!props.placements.length) return;
   registerLayer({

@@ -9,7 +9,7 @@
    (wie die Trümmer in V89). Kein Shader, keine neuen Netze.
    ?scherben=aus schaltet es ab.
    ===================================================================== */
-import { camera } from './core.js';
+import { camera, teilUpload } from './core.js';
 import { fxEmit } from './particles.js';
 import { STREET, lampFx } from './serpentine.js';
 import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
@@ -39,7 +39,7 @@ function setRanges(r, hide) {
     else if (r.saved && r.saved.length) a.set(r.saved.shift(), o);
     const u = per.get(at) || { o, e: o + n }; u.o = Math.min(u.o, o); u.e = Math.max(u.e, o + n); per.set(at, u);
   }
-  for (const [at, u] of per) { at.updateRange.offset = u.o; at.updateRange.count = u.e - u.o; at.needsUpdate = true; }
+  for (const [at, u] of per) { teilUpload(at, u.o, u.e - u.o); at.needsUpdate = true; }
 }
 function breakGlass(r, vx, vz) {
   if (r.broken || !r.ranges.length) return false;

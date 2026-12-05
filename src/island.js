@@ -1,4 +1,4 @@
-import { shared, pick, R, rand, mulberry32, MOBILE, T, U, mergeGeos, scene } from './core.js';
+import { shared, pick, R, rand, mulberry32, MOBILE, T, U, mergeGeos, scene, uvSetzen } from './core.js';
 import { decoOuterDoor } from './deco.js';
 import { addCollider, stdMat } from './people-skeleton.js';
 import { STONES, addSeg, lamps, trees, addNeon, NEON, curbs, chimneys } from './facade-shader.js';
@@ -476,7 +476,7 @@ export function walkMaterial(sl, mode) {
     sh.vertexShader = (mode === 'rect' ? 'attribute vec4 aRect;\n' : 'attribute float aCurb;\n') + 'varying vec2 vWq; varying float vTop, vCurbD;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
       vec4 wpU = modelMatrix * vec4(position, 1.0);
       vTop = step(0.5, normal.y);
-      vUv = vTop > 0.5 ? wpU.xz / 3.0 : vec2(wpU.x + wpU.z, wpU.y * 4.0) / 3.0;
+      ${uvSetzen('vTop > 0.5 ? wpU.xz / 3.0 : vec2(wpU.x + wpU.z, wpU.y * 4.0) / 3.0')}
       vWq = wpU.xz;
       ${mode === 'rect' ? `{ vec2 q = abs(wpU.xz - aRect.xy) - aRect.zw + ${CURB_R.toFixed(1)}; vCurbD = -(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - ${CURB_R.toFixed(1)}); }` : 'vCurbD = aCurb;'}`);
     sh.fragmentShader = 'varying vec2 vWq; varying float vTop, vCurbD;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
