@@ -503,6 +503,12 @@ nicht mehr, dann bleibt das Artefakt ohne die großen Dateien und nur GitHub Pag
 
 ## Prüfen und bauen
 
+**Neuaufbau Schritt 8: Aufräumen.** `serpentine.js` (vorher rund 3000 Zeilen) ist aufgeteilt: Stadttexturen und
+UV-Hilfen in `src/stadt-texturen.js`, Auto- und Figurengeometrie in `src/figuren-geo.js`, Passanten (Menge, Stufen,
+Sichtprüfung) in `src/passanten.js`. `serpentine.js` reicht deren Exporte weiter, alte Importe funktionieren also
+unverändert. `tools/check-modules.js` meldet jetzt auch fehlende Exporte (`missing exports`), damit ein Import ins
+Leere nicht erst im Browser auffällt.
+
 **Neuaufbau Schritt 7: Laternenlicht und Kanon.** `src/lampenlicht.js` backt beim Aufbau ein Raster (4 m) mit dem Licht
 aller Laternen (`bauLampenlicht(lamps, segs)` in `main.js`, rund 50 ms). Der Fassaden-Shader liest es mit
 `lampenlicht(vWorld)` (ein Texturzugriff, 1 = Mittel an den Hauswänden): Lichtinseln an den Laternen, dunklere Wand
