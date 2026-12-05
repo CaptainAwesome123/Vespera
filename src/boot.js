@@ -1,3 +1,6 @@
+// Neuaufbau Schritt 6: Fensterstapel und Tastenbelegung zuerst, damit ihre Tasten-Lauscher vor allen anderen laufen
+import './fenster.js';
+import './tasten.js';
 // Startpunkt des Spiels. Die Ladereihenfolge entspricht der früheren Reihenfolge der <script>-Zeilen:
 // was eine Datei beim Laden sofort ausführt, darf nur Dinge aus Dateien weiter oben benutzen.
 import { CLUT } from './clutter.js';   // V116: Dinge in Stadt und Häusern (vespera.clutter.stats)
@@ -104,6 +107,29 @@ import { rufSave } from './ruf.js';
 import { memSave } from './gedaechtnis.js';
 import { bossSave } from './anfuehrer.js';
 spielstandSichern(ktSave); spielstandSichern(rufSave); spielstandSichern(memSave); spielstandSichern(bossSave);
+// Neuaufbau Schritt 6: alle Fenster in einen Stapel, Esc schließt immer das oberste
+import { fensterMelden, fensterPruefen } from './fenster.js';
+import { KARTE, kaClose } from './karte.js';
+import { RUF, rufClose } from './ruf.js';
+import { KT, ktClose } from './kontor.js';
+import { INV, invClose } from './inventar.js';
+import { ZEITUNG, zeitungClose } from './zeitung.js';
+import { NF, nfClose } from './nebenfiguren.js';
+import { KL, closeKlang } from './klang.js';
+import { DINE, closeMenu } from './venues.js';
+import { TASTEN, closeTasten } from './pausemenu.js';
+import { tryLock } from './input.js';
+import { system } from './systeme.js';
+fensterMelden('speisekarte', () => DINE.menuOpen, () => { closeMenu(); if (!isTouch) tryLock(); });
+fensterMelden('karte', () => KARTE.open, kaClose);
+fensterMelden('ruf', () => RUF.open, rufClose);
+fensterMelden('kontor', () => KT.open, ktClose);
+fensterMelden('inventar', () => INV.open, invClose);
+fensterMelden('zeitung', () => ZEITUNG.open, zeitungClose);
+fensterMelden('gespraech', () => NF.open, nfClose);
+fensterMelden('mischpult', () => KL.open, closeKlang);
+fensterMelden('tasten', () => TASTEN.offen, closeTasten);
+system('fenster', fensterPruefen, { prio: 955 });
 
 export async function start(data) {
   if (data && data.p) { player.p.set(...data.p); player.yaw = data.yaw; player.pitch = data.pitch; player.fly = data.fly; }

@@ -10,6 +10,7 @@ import { VIEWS, goView, toast } from './boat.js';
 import { PM } from './player-model.js';
 import { composer } from './bloom.js';
 import { spielstandZeilen } from './spielstand.js';   // Neuaufbau Schritt 5
+import { AKTIONEN, TB, tasteVon, tasteName, tasteAbwarten, tastenZuruecksetzen } from './tasten.js';   // Neuaufbau Schritt 6
 import { STUFE, STUFE_NAME, MERKMALE, an, herkunft, merkmalSetzen, merkmaleZuruecksetzen } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
@@ -107,6 +108,12 @@ function basis() {
   ], { titel: 'Aurora Imperial', vorne: true });
   addTasten('reisen', views(), { titel: 'Aussichtspunkte' });
   addTasten('spielstaende', spielstandZeilen(toast), { titel: 'Spielstände', nach: 'reisen' });   // Neuaufbau Schritt 5
+  // Neuaufbau Schritt 6: jede Spielaktion auf eine eigene Taste legen (tasten.js übersetzt dann für alle Module)
+  const tb = AKTIONEN.map(a => ({ id: 'tb_' + a.id, k: [], t: a.t, d: a.g + ' · klicken, dann die neue Taste drücken (Esc bricht ab)',
+    an: () => TB.warte === a.id ? 'Taste drücken …' : tasteName(tasteVon(a.id)) + (TB.eigen[a.id] ? ' (statt ' + tasteName(a.code) + ')' : ''),
+    act: () => { tasteAbwarten(a.id, c => { toast(c ? a.t + ': ' + tasteName(c) : 'Keine neue Taste'); renderTasten(); }); renderTasten(); } }));
+  tb.push({ id: 'tb_zurueck', k: [], t: 'Alle Tasten zurücksetzen', d: 'Wieder die Standardbelegung', act: () => { tastenZuruecksetzen(); toast('Standardbelegung'); renderTasten(); } });
+  addTasten('tastenbelegung', tb, { titel: 'Tastenbelegung', nach: 'spielstaende' });
   addTasten('einstellungen', [
     { k: ['M'], t: 'Ton', d: 'Musik, Stadt, Wetter, Schritte (bleibt gespeichert)', an: () => onOff(SND.on), act: () => { toggleSound(); } },
     { k: ['O'], t: 'Stimmen', d: 'Randolf, Personal und Leute sprechen hörbar (in Edge am natürlichsten)', an: () => VOICE.ok ? onOff(VOICE.on) : 'fehlt', act: () => { toggleVoices(); } },
