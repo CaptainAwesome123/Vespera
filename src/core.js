@@ -191,6 +191,7 @@ export const U = {
   uRevZ: { value: REVZ.on ? 1 : 0 },   // V40: Himmel ganz hinten (z = 0 statt w)
   // V30: die nächsten Straßenlaternen (xyz = Leuchtkopf, w = Stärke) für warmes Licht und Glanz auf dem Pflaster (streetDetail)
   uLamps: { value: Array.from({ length: 16 }, () => new T.Vector4(0, -1000, 0, 0)) },
+  uLampGrid: { value: null }, uLampBox: { value: new T.Vector4(0, 0, 0, 0) },   // Neuaufbau Schritt 7: Laternenlicht-Raster (lampenlicht.js)
   uRoofMap: { value: new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1) }, uRoofBox: { value: new T.Vector4(-1200, -1200, 2400, 255) },
 };
 U.uRoofMap.value.needsUpdate = true;

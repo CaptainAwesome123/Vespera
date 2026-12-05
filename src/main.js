@@ -6,7 +6,8 @@ import { planClutter, setupClutterLayer, indexLamps } from './clutter.js';
 import { initDriveState } from './driving.js';
 import { R } from './core.js';
 import { buildEnv, getMats } from './people-skeleton.js';
-import { segs } from './facade-shader.js';
+import { segs, lamps } from './facade-shader.js';
+import { bauLampenlicht, LAMPENLICHT } from './lampenlicht.js';   // Neuaufbau Schritt 7
 import { buildCity, buildNetwork, buildOuter, buildShoreV16, buildBridges } from './island.js';
 import { finishShops, buildIndustry } from './shops.js';
 import { buildTerraces, buildSigns } from './entrances.js';
@@ -124,6 +125,7 @@ export async function build() {
   if (BAHN.build) BAHN.build();   // V63: Straßenbahnlinien 1 und 2, Hochbahn (src/bahn.js)
   await step('buildBahn');
   flushInstances();
+  bauLampenlicht(lamps, segs);   // Neuaufbau Schritt 7: Laternenlicht-Raster für die Fassaden
   await step('flushInstances');
   buildMountains();
   await step('buildMountains');

@@ -415,7 +415,7 @@ export function buildSerpentine() {
     lg.rotateY(-sg * 1.35).translate(sg * 4.3, 0, 0);
     { const [x, z] = at(0, 0); lg.rotateY(ga).translate(x, gy, z); gold.push(lg); }
   }
-  // Bogen über der Einfahrt mit Goldfächer (Sonnenaufgang)
+  // Bogen über der Einfahrt mit Goldfächer (Art-déco-Fächer)
   put(gate, new T.BoxGeometry(13.8, 1.0, 1.0), 0, 7.9, 0);
   put(gold, new T.BoxGeometry(13.9, 0.12, 1.06), 0, 7.42, 0);
   put(gold, new T.BoxGeometry(13.9, 0.12, 1.06), 0, 8.42, 0);

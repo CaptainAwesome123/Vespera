@@ -74,7 +74,7 @@ export function buildBelmontLuxe({ IG, P, G1, G2, LOBBY_H, BALL_H, put, col, glo
   for (const sx of [-1, 1]) for (let z = 4; z <= 44; z += 8) onWall(wash, 3.0, 6.4, sx * 47.85, 6.6, z, -sx, 0);
   for (const x of [-38, -30, -22, -14, 14, 22, 30, 38]) sconce(x, 6.4, 47.85, 0, -1);
   for (const x of [-42, -16, 16, 42]) sconce(x, 6.4, -3.82, 0, 1);
-  // zwei große Gemälde an der Nordwand (Sonnenaufgang über Vespera, Luftschiff über den Bergen), zwei an der Südwand
+  // zwei große Gemälde an der Nordwand (Goldfächer über dem nächtlichen Vespera, Luftschiff über den Bergen), zwei an der Südwand
   painting(0, -35, 8.2, -3.8, 7.2, 9.0, 0, 1); painting(2, 35, 8.2, -3.8, 7.2, 9.0, 0, 1);
   painting(1, -26, 7.6, 47.8, 4.0, 5.0, 0, -1); painting(3, 26, 7.6, 47.8, 4.0, 5.0, 0, -1);
   // Lichtvouten unter den Gesimsen: Leuchtband und Lichtschleier nach unten

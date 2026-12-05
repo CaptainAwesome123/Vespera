@@ -225,12 +225,13 @@ export function glowRoomTex() {
     for (let k = 0; k < 6; k++) { const x = 40 + k * 85; g.fillStyle = 'rgba(255,240,200,0.8)'; g.beginPath(); g.arc(x, H * 0.18, 6, 0, 7); g.fill(); }
   });
 }
-// V41: Gemälde für das Penthouse (Art Deco): 0 Sonnenaufgang über der Stadt, 1 Dame mit Glockenhut, 2 Luftschiff über Bergen, 3 Zickzack, 4 Meteorit im Krater
+// V41: Gemälde für das Penthouse (Art Deco): 0 Goldfächer des Belmont über der nächtlichen Stadt (Neuaufbau 7: Polarnacht, kein Sonnenaufgang), 1 Dame mit Glockenhut, 2 Luftschiff über Bergen, 3 Zickzack, 4 Meteorit im Krater
 export function paintingTex(kind = 0) {
   return canvasTex(384, 480, (g, W, H) => {
     const rr = mulberry32(900 + kind);
     if (kind === 0) {
-      const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b2a30'); sky.addColorStop(0.55, '#1f6a6c'); sky.addColorStop(1, '#d9a24a'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#06161a'); sky.addColorStop(0.55, '#123f44'); sky.addColorStop(1, '#8a6a32'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,0.8)'; for (let k = 0; k < 40; k++) g.fillRect(rr() * W, rr() * H * 0.35, 2, 2);   // Sterne der Polarnacht
       g.strokeStyle = 'rgba(240,200,110,0.55)'; g.lineWidth = 6; for (let k = -7; k <= 7; k++) { g.beginPath(); g.moveTo(W / 2, H * 0.72); g.lineTo(W / 2 + k * 90, -40); g.stroke(); }
       g.fillStyle = '#f2d08a'; g.beginPath(); g.arc(W / 2, H * 0.72, 70, Math.PI, 0); g.fill();
       g.fillStyle = '#0a1c20'; for (let x = 0; x < W; x += 28) { const h = 60 + rr() * 200; g.fillRect(x, H * 0.72 - h, 22, h + 200); for (let y = H * 0.72 - h + 12; y < H * 0.72; y += 16) if (rr() < 0.6) { g.fillStyle = '#f0c060'; g.fillRect(x + 6, y, 4, 6); g.fillRect(x + 13, y, 4, 6); g.fillStyle = '#0a1c20'; } }

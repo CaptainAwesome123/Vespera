@@ -88,7 +88,7 @@ if (typeof window !== 'undefined') {
 
 // Zeilen fürs Pausenmenü: je Platz eine Zeile (laden oder hier speichern), dazu „von vorn“ mit Bestätigung
 const fmt = t => { const d = new Date(t); return d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }); };
-const lumen = c => c == null ? '' : ' · ' + Math.round(c / 100).toLocaleString('de-AT') + ' Lm';
+const lumen = c => c == null ? '' : ' · ' + Math.round(c).toLocaleString('de-AT') + ' Lm';
 export function spielstandZeilen(toast) {
   let neuT = 0;
   const z = [];
