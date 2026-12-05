@@ -1,0 +1,32 @@
+{
+ "hinweis": "Neuaufbau Schritt 6: Spielaktionen mit ihrer Standardtaste. code = KeyboardEvent.code, key = Zeichen für Module, die nach dem Zeichen fragen. Im Pausenmenü (Tastenbelegung) lässt sich jede Aktion auf eine andere Taste legen.",
+ "aktionen": [
+  { "id": "vor", "g": "Bewegung", "t": "Vorwärts", "code": "KeyW", "key": "w" },
+  { "id": "zurueck", "g": "Bewegung", "t": "Rückwärts", "code": "KeyS", "key": "s" },
+  { "id": "links", "g": "Bewegung", "t": "Links", "code": "KeyA", "key": "a" },
+  { "id": "rechts", "g": "Bewegung", "t": "Rechts", "code": "KeyD", "key": "d" },
+  { "id": "laufen", "g": "Bewegung", "t": "Laufen", "code": "ShiftLeft", "key": "Shift" },
+  { "id": "springen", "g": "Bewegung", "t": "Springen, im Flug steigen", "code": "Space", "key": " " },
+  { "id": "sinken", "g": "Bewegung", "t": "Sinken, landen", "code": "KeyC", "key": "c" },
+  { "id": "fliegen", "g": "Kräfte", "t": "Fliegen und landen", "code": "KeyF", "key": "f", "kraft": true },
+  { "id": "telekinese", "g": "Kräfte", "t": "Telekinese umschalten", "code": "KeyT", "key": "t", "kraft": true },
+  { "id": "schockwelle", "g": "Kräfte", "t": "Schockwelle", "code": "KeyX", "key": "x", "kraft": true },
+  { "id": "schild", "g": "Kräfte", "t": "Schutzschild", "code": "KeyH", "key": "h", "kraft": true },
+  { "id": "levitation", "g": "Kräfte", "t": "Levitation", "code": "KeyL", "key": "l", "kraft": true },
+  { "id": "zeitlupe", "g": "Kräfte", "t": "Zeitlupe", "code": "KeyZ", "key": "z", "kraft": true },
+  { "id": "benutzen", "g": "Stadt", "t": "Benutzen, ansprechen, einsteigen", "code": "KeyE", "key": "e" },
+  { "id": "drehen", "g": "Stadt", "t": "Getragenes drehen", "code": "KeyR", "key": "r" },
+  { "id": "ansicht", "g": "Stadt", "t": "Ansicht (Ich / von hinten)", "code": "KeyV", "key": "v" },
+  { "id": "tanzen", "g": "Stadt", "t": "Tanzen", "code": "KeyG", "key": "g" },
+  { "id": "zeitung", "g": "Stadt", "t": "Zeitung", "code": "KeyU", "key": "u" },
+  { "id": "aerger", "g": "Stadt", "t": "Ärger in der Nähe", "code": "KeyJ", "key": "j" },
+  { "id": "karte", "g": "Stadt", "t": "Stadtkarte", "code": "KeyY", "key": "y" },
+  { "id": "ruf", "g": "Stadt", "t": "Ruf und Ansehen", "code": "Semicolon", "key": "ö" },
+  { "id": "kontor", "g": "Stadt", "t": "Kontor", "code": "KeyI", "key": "i" },
+  { "id": "ton", "g": "Einstellungen", "t": "Ton", "code": "KeyM", "key": "m" },
+  { "id": "stimmen", "g": "Einstellungen", "t": "Stimmen", "code": "KeyO", "key": "o" },
+  { "id": "wetter", "g": "Einstellungen", "t": "Wetter", "code": "KeyN", "key": "n" },
+  { "id": "leuchten", "g": "Einstellungen", "t": "Leuchteffekt", "code": "KeyB", "key": "b" },
+  { "id": "leistung", "g": "Einstellungen", "t": "Leistungsanzeige", "code": "KeyP", "key": "p" }
+ ]
+}

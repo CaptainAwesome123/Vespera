@@ -503,6 +503,13 @@ nicht mehr, dann bleibt das Artefakt ohne die großen Dateien und nur GitHub Pag
 
 ## Prüfen und bauen
 
+**Neuaufbau Schritt 6: Tasten und Fenster.**
+- `data/tasten.json` + `src/tasten.js`: jede Spielaktion (Bewegung, Kräfte, Stadt, Einstellungen) mit Standardtaste. Im
+  Pausenmenü („Tastenbelegung“) lässt sie sich umlegen; `tasten.js` übersetzt den Druck im Spiel vor allen anderen Lauschern
+  in die Standardtaste, die Module bleiben unverändert. Neue Aktion: Eintrag in `tasten.json` (code und Zeichen).
+- `src/fenster.js`: ein Fensterstapel. Fenster melden sich in `boot.js` mit `fensterMelden(id, offen, zu)` an; Esc
+  schließt immer das zuletzt geöffnete und pausiert nicht nebenbei. `fenster.js` und `tasten.js` lädt `boot.js` zuerst.
+
 **Neuaufbau Schritt 5: Spielstände und Daten.**
 - `src/spielstand.js`: drei Spielstände (Pausenmenü, Gruppe „Spielstände“). Die Module speichern wie bisher unter ihren
   Schlüsseln (`SPIELSTAND_SCHLUESSEL`); der aktive Platz `vespera.spielstand.N` wird jede Minute und beim Verlassen der
