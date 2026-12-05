@@ -503,6 +503,15 @@ nicht mehr, dann bleibt das Artefakt ohne die großen Dateien und nur GitHub Pag
 
 ## Prüfen und bauen
 
+**Neuaufbau Schritt 5: Spielstände und Daten.**
+- `src/spielstand.js`: drei Spielstände (Pausenmenü, Gruppe „Spielstände“). Die Module speichern wie bisher unter ihren
+  Schlüsseln (`SPIELSTAND_SCHLUESSEL`); der aktive Platz `vespera.spielstand.N` wird jede Minute und beim Verlassen der
+  Seite nachgeführt. Laden schreibt die Schlüssel des Platzes zurück und lädt neu; zu Fuß draußen gesicherte Stände beginnen
+  am gesicherten Ort. Neuer Fortschritt: Schlüssel in die Liste eintragen, seltene Speicher mit `spielstandSichern(fn)` melden
+  (Kontor, Ruf, Gedächtnis, Kasimir in `boot.js`). Einstellungen gehören nicht zum Spielstand.
+- `data/`: Tabellen zum Bearbeiten ohne Code, als JSON-Module geladen (`import X from '../data/x.json' with { type: 'json' }`):
+  `waren.json` (Kontor), `funde.json` (Krater), `sparten.json` (Imperium).
+
 **Neuaufbau Schritt 4: Sichtbarkeit.** Messung je Objekt: Häuser sind schon ein einziger Aufruf; die Last liegt im zweiten
 Durchgang für das Spiegelbild (Wasser, nasses Pflaster). Das Spiegelbild zeigt jetzt nur große Formen: `spiegelKlein(o)` in
 `water.js` lässt Figuren, geparkte Autos (`carmodel`), ferne Baumkronen (`userData.spiegelKlein`), Einzelteile unter 2,5 m

@@ -43,24 +43,9 @@ export const KT_DAY = 240;   // Sekunden je Geschäftstag
 const KT_SAVE = 'vespera.kontor';
 
 /* ---------- Waren ---------- */
-export const GOODS = {
-  kaffee: { n: 'Kaffee', u: 'Sack', p: 42, vol: 0.06 },
-  tee: { n: 'Tee', u: 'Kiste', p: 30, vol: 0.05 },
-  tabak: { n: 'Tabak', u: 'Ballen', p: 55, vol: 0.05 },
-  seide: { n: 'Seide', u: 'Ballen', p: 140, vol: 0.07 },
-  pelze: { n: 'Pelze', u: 'Bündel', p: 320, vol: 0.06 },
-  fisch: { n: 'Fisch', u: 'Fass', p: 14, vol: 0.08 },
-  champagner: { n: 'Champagner', u: 'Kiste', p: 95, vol: 0.05 },
-  kaviar: { n: 'Kaviar', u: 'Dose', p: 210, vol: 0.07 },
-  parfum: { n: 'Parfum', u: 'Kiste', p: 75, vol: 0.05 },
-  uhren: { n: 'Taschenuhren', u: 'Kiste', p: 420, vol: 0.04 },
-  kohle: { n: 'Kohle', u: 'Sack', p: 8, vol: 0.07 },
-  stahl: { n: 'Stahl', u: 'Träger', p: 26, vol: 0.05 },
-  glas: { n: 'Kristallglas', u: 'Kiste', p: 64, vol: 0.05 },
-  maschinen: { n: 'Maschinen', u: 'Stück', p: 520, vol: 0.04 },
-  bier: { n: 'Bier', u: 'Fass', p: 9, vol: 0.04 },
-  gold: { n: 'Gold', u: 'Barren', p: 1100, vol: 0.03 },
-};
+// Neuaufbau Schritt 5: die Tabelle steht in data/waren.json (zum Bearbeiten ohne Code)
+import WAREN_DATEN from '../data/waren.json' with { type: 'json' };
+export const GOODS = WAREN_DATEN;
 const ktTgt = g => Math.max(12, Math.min(300, Math.round(4000 / GOODS[g].p)));   // Grundvorrat je Platz
 
 /* ---------- Handelsplätze (Lage wird beim Start bestimmt) ---------- */
