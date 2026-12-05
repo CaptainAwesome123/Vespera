@@ -290,6 +290,7 @@ function moodFor(n) {
   return [1, 1, 1, 1];
 }
 export function frame(now) {
+  const fT0 = performance.now();   // Neuaufbau Schritt 1: Spiel-JavaScript je Bild messen (ohne Zeichnen)
   const raw = (now - shared.last) / 1000, rdt = Math.min(0.05, raw); shared.last = now;
   // V60: Zeitlupe (Taste Z): die Welt läuft mit dt, Alexander selbst (Bewegung, Kräfte, Kamera) mit der echten Zeit rdt
   const dt = rdt * KRAEFTE.timeK; elapsed += dt;
@@ -412,6 +413,7 @@ export function frame(now) {
   if (shared.toastTimer > 0 && (shared.toastTimer -= rdt) <= 0) $('toast').style.opacity = 0;
   if (shared.sayTimer > 0 && (shared.sayTimer -= rdt) <= 0) $('say').style.opacity = 0;
 
+  shared.spielMs = performance.now() - fT0;
   const PI = PERF.on ? renderer.info : null;
   // Die Schattenkarte entsteht im ersten Zeichnen des Bildes (oft im Spiegelbild); ihre Aufrufe zählen nur unter Schatten
   let s0 = 0, s1 = 0;

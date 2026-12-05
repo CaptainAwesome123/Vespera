@@ -1,0 +1,122 @@
+{
+ "pc": {
+  "festgelegt": "2026-12-04",
+  "readyMs": 37823,
+  "orte": {
+   "menue": {
+    "calls": 1098,
+    "triangles": 14896511,
+    "geometries": 657,
+    "textures": 158,
+    "programs": 177,
+    "heapMB": 619,
+    "spielMs": 22.1
+   },
+   "belmont-platz": {
+    "calls": 973,
+    "triangles": 12576831,
+    "geometries": 830,
+    "textures": 205,
+    "programs": 188,
+    "heapMB": 614,
+    "spielMs": 33.3
+   },
+   "ladenstrasse": {
+    "calls": 535,
+    "triangles": 9551499,
+    "geometries": 858,
+    "textures": 228,
+    "programs": 189,
+    "heapMB": 600,
+    "spielMs": 81.4
+   },
+   "hafen": {
+    "calls": 1070,
+    "triangles": 10159888,
+    "geometries": 982,
+    "textures": 291,
+    "programs": 191,
+    "heapMB": 624,
+    "spielMs": 18.9
+   },
+   "flug": {
+    "calls": 757,
+    "triangles": 11154374,
+    "geometries": 1068,
+    "textures": 307,
+    "programs": 191,
+    "heapMB": 621,
+    "spielMs": 24.6
+   },
+   "arbeiterplatz": {
+    "calls": 918,
+    "triangles": 10109584,
+    "geometries": 1232,
+    "textures": 315,
+    "programs": 191,
+    "heapMB": 617,
+    "spielMs": 48.1
+   }
+  }
+ },
+ "handy": {
+  "festgelegt": "2026-12-04",
+  "readyMs": 25065,
+  "orte": {
+   "menue": {
+    "calls": 367,
+    "triangles": 3130549,
+    "geometries": 342,
+    "textures": 81,
+    "programs": 173,
+    "heapMB": 456,
+    "spielMs": 12.9
+   },
+   "belmont-platz": {
+    "calls": 410,
+    "triangles": 3157022,
+    "geometries": 498,
+    "textures": 120,
+    "programs": 184,
+    "heapMB": 480,
+    "spielMs": 10.6
+   },
+   "ladenstrasse": {
+    "calls": 246,
+    "triangles": 2485161,
+    "geometries": 493,
+    "textures": 121,
+    "programs": 184,
+    "heapMB": 486,
+    "spielMs": 32.5
+   },
+   "hafen": {
+    "calls": 315,
+    "triangles": 2335600,
+    "geometries": 493,
+    "textures": 124,
+    "programs": 184,
+    "heapMB": 513,
+    "spielMs": 15.8
+   },
+   "flug": {
+    "calls": 266,
+    "triangles": 2236787,
+    "geometries": 521,
+    "textures": 127,
+    "programs": 184,
+    "heapMB": 502,
+    "spielMs": 4.8
+   },
+   "arbeiterplatz": {
+    "calls": 429,
+    "triangles": 2761164,
+    "geometries": 664,
+    "textures": 132,
+    "programs": 185,
+    "heapMB": 479,
+    "spielMs": 22.8
+   }
+  }
+ }
+}
