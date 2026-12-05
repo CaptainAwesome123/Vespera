@@ -13,8 +13,9 @@
    ?verdeckung=aus schaltet alles ab. Kein Import außer core.js.
    ===================================================================== */
 import { T, scene, MOBILE, LOW } from './core.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const VERDECKUNG = new URLSearchParams(location.search).get('verdeckung') !== 'aus';
+export const VERDECKUNG = an('verdeckung');
 export const VD = { mesh: null, n: 0 };
 
 // s: Gebäudeabschnitte aus facade-shader.js (x, z, w, d, y0, y1, ry)

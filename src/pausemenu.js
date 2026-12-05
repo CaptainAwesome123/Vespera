@@ -1,4 +1,4 @@
-import { $, shared, QUALITY } from './core.js';
+import { $, shared } from './core.js';
 import { player } from './player.js';
 import { playing, paused, locked, pause, resume, toggleQuality, isTouch } from './input.js';
 import { POWERS, toggleFlight } from './powers.js';
@@ -9,6 +9,7 @@ import { ATMO, cycleWeather } from './atmosphere.js';
 import { VIEWS, goView, toast } from './boat.js';
 import { PM } from './player-model.js';
 import { composer } from './bloom.js';
+import { STUFE, STUFE_NAME, MERKMALE, an, herkunft, merkmalSetzen, merkmaleZuruecksetzen } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    V61: PAUSENMENÜ MIT TASTENÜBERSICHT (Art déco)
@@ -54,6 +55,7 @@ if (typeof window !== 'undefined') {
 
 /* ---------- Was es heute gibt ---------- */
 const onOff = v => v ? 'an' : 'aus';
+const merkmalWahl = {};   // Neuaufbau Schritt 2: in dieser Sitzung geänderte Merkmale
 function views() {
   return Object.keys(VIEWS).sort().map(code => {
     const n = code.slice(5);
@@ -108,11 +110,19 @@ function basis() {
     { k: ['O'], t: 'Stimmen', d: 'Randolf, Personal und Leute sprechen hörbar (in Edge am natürlichsten)', an: () => VOICE.ok ? onOff(VOICE.on) : 'fehlt', act: () => { toggleVoices(); } },
     { k: ['N'], t: 'Wetter', d: 'Klar, Polarlicht, Dunst, Nebel, Regen, Schnee, Eisnebel, automatisch', an: () => ATMO.w ? (ATMO.pinned ? ATMO.w.name : 'automatisch') : '', act: () => { cycleWeather(); } },
     { k: ['B'], t: 'Leuchteffekt', d: 'Abschalten spart Leistung', an: () => onOff(shared.bloomOn), act: () => { shared.bloomOn = !shared.bloomOn && !!composer; toast(shared.bloomOn ? 'Leuchteffekt an' : 'Leuchteffekt aus'); } },
-    { k: ['K'], t: 'Qualität', d: 'Hoch oder niedrig (für schwächere Grafikkarten; lädt neu)', an: () => QUALITY === 'hoch' ? 'hoch' : 'niedrig', act: () => { toggleQuality(); } },
+    { k: ['K'], t: 'Qualität', d: 'Niedrig, Mittel oder Hoch (Mittel lässt die teuersten Stimmungseffekte weg; lädt neu)', an: () => STUFE_NAME[STUFE].toLowerCase(), act: () => { toggleQuality(); } },
     { k: ['P'], t: 'Leistungsanzeige', d: 'Bilder pro Sekunde, Zeichenaufrufe, Dreiecke' },
     { k: ['Tab', '/', 'F1'], t: 'Tasten und Kräfte', d: 'Diese Übersicht' },
     { k: ['Esc'], t: 'Pause', d: 'Noch einmal: weiterspielen' },
   ], { titel: 'Einstellungen', vorne: true });
+  // Neuaufbau Schritt 2: jedes Merkmal einzeln (statt Adress-Schaltern); die Wahl wird gemerkt und wirkt nach dem Neuladen
+  const mm = Object.keys(MERKMALE).map(id => {
+    const M = MERKMALE[id];
+    return { id: 'mm_' + id, k: [], t: M.t, d: M.d, an: () => { const h = herkunft(id), w = merkmalWahl[id]; return (w != null ? onOff(w) + ' · neu laden' : onOff(an(id)) + (h === 'adresse' ? ' · Adresse' : h === 'eigen' ? ' · eigene Wahl' : '')); },
+      act: () => { const w = !(merkmalWahl[id] != null ? merkmalWahl[id] : an(id)); merkmalWahl[id] = w; merkmalSetzen(id, w); } };
+  });
+  mm.push({ id: 'mm_zurueck', k: [], t: 'Alle auf die Stufe zurücksetzen', d: 'Eigene Wahl vergessen (wirkt nach dem Neuladen)', act: () => { merkmaleZuruecksetzen(); for (const k in MERKMALE) merkmalWahl[k] = null; toast('Merkmale folgen wieder der Qualitätsstufe · bitte neu laden'); } });
+  addTasten('merkmale', mm, { titel: 'Grafik und Leben im Einzelnen', nach: 'einstellungen' });
 }
 
 // Alte Liste in index.html: was hier noch fehlt (Zeile eines anderen Updates), unter „Weiteres“ zeigen

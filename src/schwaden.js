@@ -7,8 +7,9 @@
    ===================================================================== */
 import { T, scene, camera, U, MOBILE, LOW, FOG_COLOR, FOG_DENSITY } from './core.js';
 import { onIsland, blockAt } from './island.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const SCHW = { on: new URLSearchParams(location.search).get('schwaden') !== 'aus', mesh: null, n: MOBILE || LOW ? 10 : 26, list: [], t: 0, lampT: 0, k: 0 };
+export const SCHW = { on: an('schwaden'), mesh: null, n: MOBILE || LOW ? 10 : 26, list: [], t: 0, lampT: 0, k: 0 };
 
 function fogTex() {
   // weiche Wolkenflecken, waagrecht gestreckt; nahtlos wiederholbar (jeder Fleck auch um eine Kachel versetzt gemalt)

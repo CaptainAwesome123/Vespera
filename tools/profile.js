@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const [,, url, out, mobile] = process.argv;
 const SPOTS = (process.env.SPOTS || 'menue,belmont,laden,hafen,villa,flug').split(',');
-const P = { belmont: [[0, 0.26, 120], 0, 0.22], laden: [[-330, 0.26, -380], 1.2, 0.05], hafen: [[60, 0.26, 520], 0.12, 0.3], flug: [[-400, 220, 600], 0.6, -0.35, true], villa: [null, 0, 0] , menue: null};
+const P = { belmont: [[0, 0.26, 120], 0, 0.22], laden: [[-330, 0.26, -380], 1.2, 0.05], hafen: [[60, 0.26, 520], 0.12, 0.3], flug: [[-400, 220, 600], 0.6, -0.35, true], arbeiter: [[152, 0.26, -726], 0, 0.08], villa: [null, 0, 0] , menue: null};
 function agg(profile, div = 1) {
   const self = new Map(); const dts = profile.timeDeltas; const byId = new Map(profile.nodes.map(n => [n.id, n]));
   const cnt = new Map(); for (let i = 0; i < profile.samples.length; i++) cnt.set(profile.samples[i], (cnt.get(profile.samples[i]) || 0) + (dts[i] || 0));

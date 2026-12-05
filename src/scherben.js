@@ -12,8 +12,9 @@
 import { camera } from './core.js';
 import { fxEmit } from './particles.js';
 import { STREET, lampFx } from './serpentine.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const SCH = { on: new URLSearchParams(location.search).get('scherben') !== 'aus', list: [], grid: new Map(), broken: [], burst: null, sound: null };
+export const SCH = { on: an('scherben'), list: [], grid: new Map(), broken: [], burst: null, sound: null };
 const CELL = 8, key = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
 
 // Schaufenster anmelden: g = Glasfläche (vor dem Verschmelzen im Bausatz), Mitte x/z, Höhe y0..y1, Breite w,

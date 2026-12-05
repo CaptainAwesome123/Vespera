@@ -56,6 +56,7 @@ import { KRAEFTE } from './kraefte.js';
 import { BLAST } from './energy.js';
 import { ATMO, moonName } from './atmosphere.js';
 import { IMP } from './imperial.js';
+import { system } from './systeme.js';   // Neuaufbau Schritt 2
 
 export const ZEITUNG = {
   nr: 1, archive: [], pending: [], boxes: new Map(), open: false, view: 0, el: null, btn: null,
@@ -569,4 +570,4 @@ export function zeitungTick(dt = 0.25) {
     else { F.nextEd = ZT_PERIOD; F.idle = true; }
   }
 }
-if (typeof window !== 'undefined') setInterval(() => zeitungTick(0.25), 250);
+if (typeof window !== 'undefined') system('zeitung', (d, rd) => zeitungTick(rd), { prio: 906, takt: 4 });   // Neuaufbau Schritt 2: vorher setInterval 250 ms

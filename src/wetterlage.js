@@ -53,6 +53,7 @@ import { KT, EVENTS, ktCash, ktChanged } from './kontor.js';
 import { RUF, rufAdd } from './ruf.js';
 import { addTasten } from './pausemenu.js';
 import { KARTE } from './karte.js';
+import { system } from './systeme.js';   // Neuaufbau Schritt 2
 
 /* ---------- Die Ereignisse ---------- */
 // w: Wetterlage (atmosphere.js), after: Wetter danach, kt: Anfang eines Kontor-Ereignisses (Preise), car/tram/boat: Tempo,
@@ -663,9 +664,9 @@ function wlFrame(dt) {
   if (WL.tasks.length || (WL.mk && WL.mk.children.length)) wlMarkers();
   if (WL.banT > 0 && (WL.banT -= dt) <= 0 && WL.ban) WL.ban.style.opacity = 0;
 }
-function wlLoop(now) {
-  requestAnimationFrame(wlLoop);
-  const dt = Math.min(0.1, Math.max(0, (now - (WL.lastTime || now)) / 1000)); WL.lastTime = now;
+// Neuaufbau Schritt 2: läuft als System 'wetterlage' im Bild statt in einer eigenen Schleife
+function wlLoop(raw) {
+  const dt = Math.min(0.1, raw);
   if (!playing || paused || !pedCrowd) return;
   if (!WL.ready) wlInit();
   try { wlFrame(dt); } catch (e) { console.warn('Wetterlage:', e); }
@@ -688,4 +689,4 @@ function wlTasten() {
   rows.unshift({ id: 'wl_info', k: ['N'], t: 'Wetter wählen', d: 'Ereignisse kündigt die Wetterwarte etwa alle 15 bis 25 Minuten an (Hinweis, Banner, Zeitung). Hier lassen sie sich sofort auslösen' });
   addTasten('wetter', rows, { titel: 'Wetter', nach: 'stadt' });
 }
-if (typeof window !== 'undefined' && !new URLSearchParams(location.search).get('lab')) requestAnimationFrame(wlLoop);
+if (typeof window !== 'undefined' && !new URLSearchParams(location.search).get('lab')) system('wetterlage', (d, rd, t, raw) => wlLoop(raw), { prio: 870 });

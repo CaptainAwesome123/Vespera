@@ -36,8 +36,9 @@ import { POWERS } from './powers.js';
 import { BLAST } from './energy.js';
 import { AQ } from './aufgaben.js';
 import { districtAt } from './boat.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const GEDAECHTNIS = typeof location === 'undefined' || new URLSearchParams(location.search).get('gedaechtnis') !== 'aus';
+export const GEDAECHTNIS = an('gedaechtnis');
 const SAVE = 'vespera.gedaechtnis';
 export const MEM = { ready: false, s: null, ctx: null, dirty: false, saveT: 10, applied: false, n: { p: 0, w: 0 } };
 

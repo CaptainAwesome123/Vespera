@@ -1,4 +1,4 @@
-import { shared, canvas, $, QUALITY } from './core.js';
+import { shared, canvas, $ } from './core.js';
 import { player, keys, touch } from './player.js';
 import { DINE, placeOrder, closeMenu } from './venues.js';
 import { DRIVE } from './eating.js';
@@ -14,6 +14,7 @@ import { POWERS, toggleFlight, startFlight, tkToggle, tkGrab, tkRelease, tkDista
 import { blastDown, blastUp, blastTap } from './energy.js';
 import { togglePerf } from './performance.js';
 import { IMP, impToggleCam } from './imperial.js';
+import { STUFE, STUFE_NAME, naechsteStufe, stufeSetzen } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    EINGABE
@@ -77,12 +78,12 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; }
 
 // V38: Qualitätsstufe wechseln: Wahl merken und die Seite neu laden (die Stufe wirkt beim Aufbau)
 export function toggleQuality() {
-  const next = QUALITY === 'niedrig' ? 'hoch' : 'niedrig';
-  try { localStorage.setItem('vespera.qualitaet', next); } catch {}
-  toast('Qualität: ' + (next === 'hoch' ? 'Hoch' : 'Niedrig') + ' … Vespera wird neu geladen');
+  // Neuaufbau Schritt 2: drei Stufen im Kreis (Niedrig, Mittel, Hoch), dann neu laden
+  const next = naechsteStufe(); stufeSetzen(next);
+  toast('Qualität: ' + STUFE_NAME[next] + ' … Vespera wird neu geladen');
   setTimeout(() => { const u = new URL(location.href); u.searchParams.delete('qualitaet'); location.href = u.href; }, 900);
 }
-{ const b = $('qual'); if (b) { b.textContent = 'Qualität: ' + (QUALITY === 'hoch' ? 'Hoch' : 'Niedrig'); b.addEventListener('click', toggleQuality); } }
+{ const b = $('qual'); if (b) { b.textContent = 'Qualität: ' + STUFE_NAME[STUFE]; b.addEventListener('click', toggleQuality); } }
 export function pause() {
   paused = true;
   $('enter').textContent = 'Weiter';

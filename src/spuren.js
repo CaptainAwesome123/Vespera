@@ -12,8 +12,9 @@
 import { T, scene, U, MOBILE, camera } from './core.js';
 import { fxEmit } from './particles.js';
 import { player } from './player.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const SPUR = { on: new URLSearchParams(location.search).get('spuren') !== 'aus', prints: null, tracks: null, pl: null, peds: new Map(), wheels: null, sprayT: 0 };
+export const SPUR = { on: an('spuren'), prints: null, tracks: null, pl: null, peds: new Map(), wheels: null, sprayT: 0 };
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _p = new T.Vector3(), _s = new T.Vector3(), _Y = new T.Vector3(0, 1, 0);
 
 // ---------- Pfützen wie im Straßenshader (serpentine.js streetDetail: sdH/sdN, pudN) ----------

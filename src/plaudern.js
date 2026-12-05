@@ -43,8 +43,9 @@ import { LIFE } from './life.js';
 import { walk, stand, pos, begin, goHome, clear } from './reaktionen.js';
 import { ZEITUNG } from './zeitung.js';
 import { canHelp } from './ablaeufe.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const PLAUDERN = typeof location === 'undefined' || new URLSearchParams(location.search).get('plaudern') !== 'aus';
+export const PLAUDERN = an('plaudern');
 export const PL = { ready: false, talks: [], seen: [], clock: 0, tickT: 0.45, inT: 0, seenT: 0, folT: 0, fol: null, folS: 0, n: { inside: 0, venue: 0, ctx: 0, follow: 0, frage: 0, kauf: 0, zeitung: 0 }, errT: 6, added: 0 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 

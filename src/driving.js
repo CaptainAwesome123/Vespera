@@ -22,6 +22,7 @@ import { toast, BOAT } from './boat.js';
 import { isTouch, paused } from './input.js';
 import { audioCtx, audioBus } from './audio.js';
 import { glassHit } from './scherben.js';
+import { param } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    V16 · FAHRPHYSIK: Einspurmodell mit Reifenkräften (Schräglauf, Kammscher Kreis),
@@ -485,7 +486,7 @@ export function collidePair(A, O) {
 /* ---------- Welt: alle beweglichen Wagen, Federung, Wasser, Darstellung ---------- */
 // V90: Griff der Straße nach dem Wetter: nasses Pflaster rutscht, Schnee mehr, Reif und Eis am meisten (Wiese und Kanaleis
 // haben eigene Werte). GRIP.k für den Spielerwagen und die freien Wagen; ?griff=trocken schaltet es ab
-export const GRIP = { k: 1, warned: 0, off: new URLSearchParams(location.search).get('griff') === 'trocken' };
+export const GRIP = { k: 1, warned: 0, off: param('griff') === 'trocken' };
 function roadGrip() {
   if (GRIP.off) return 1;
   const wet = Math.max(0, U.uWet.value - 0.3) / 0.65, snow = Math.max(0, U.uSnowCover.value - 0.45) / 0.55, ice = Math.max(U.uFrost ? U.uFrost.value : 0, U.uIce ? (U.uIce.value - 0.15) * 1.2 : 0);

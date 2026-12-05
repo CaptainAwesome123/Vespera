@@ -28,6 +28,7 @@ import { buildVillaRooms, updateVillaRooms } from './villa.js';
 import { wantTexture } from './assets.js';
 import { verwittert, patina, TEXTUREN } from './texturen.js';
 import { buildGroundAO } from './verdeckung.js';   // V117: dunkler Saum am Wandfuß auf dem Pflaster
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    V16 · SERPENTINE ZUR VILLA: vom Viadukt zweigt eine gepflasterte Bergstraße ab
@@ -1490,7 +1491,7 @@ export function cobbleTextures() {
 }
 // Straßendetails im Shader, damit keine Stelle der anderen gleicht: Farbchargen der Steine, ausgebesserte Flecken,
 // Pfützen mit Spiegelglanz, Kanaldeckel und Gitterroste, Laub, Zeitungsfetzen, Ölflecken; auf dem Gehweg Kaugummi und Versorgungsdeckel
-const NASSGLANZ = new URLSearchParams(location.search).get('nassglanz') !== 'aus';   // V92: Glanz im nassen Pflaster (Lichthof, warme Fenster im Spiegelbild, Autolichter in carlight.js)
+const NASSGLANZ = an('nassglanz');   // V92: Glanz im nassen Pflaster (Lichthof, warme Fenster im Spiegelbild, Autolichter in carlight.js)
 export function streetDetail(mat, walk) {
   // V27: walk === 'plaza' = Belmont-Platz (eigenes Fugenbild, daher ohne Plattenraster, Kaugummi und Roste)
   const plaza = walk === 'plaza';
@@ -2689,7 +2690,7 @@ export function blendable(y0, z0, y1, z1) {
   if (z0 > 0.01 && z1 > 0.01) return false;
   return !noBlend(actOf(y0, z0)) && !noBlend(actOf(y1, z1));
 }
-const BL_OFF = new URLSearchParams(location.search).get('wechsel') === 'hart';   // ?wechsel=hart: Handlungen springen wie vor V87
+const BL_OFF = !an('wechsel');   // ?wechsel=hart: Handlungen springen wie vor V87
 export function shownGait(k, gait, now) {
   let b = k.bl;
   if (!b) b = k.bl = { y: gait[1], z: gait[2], t: -1, sit: false, seen: now };

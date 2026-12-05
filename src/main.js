@@ -35,6 +35,7 @@ import { buildCarLights } from './carlight.js';
 import { buildSquareGround, setupWorkerLayer } from './workers.js';
 import { planLandscape, buildLandscape } from './landscape.js';   // V44: Klippenring, Wasserfälle, Gletscher, Eis
 import './verstecke.js';   // V61: Verstecke der Anarchisten unter der Stadt, der Rote Kasimir, Aufstand, Bombenserie, Bankraub (anfuehrer.js)
+import { hatParam } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    AUFBAU UND SPIELSCHLEIFE
@@ -106,7 +107,7 @@ export async function build() {
   await step('buildPentStaff');
   planSerpentine();
   await step('planSerpentine');
-  const noLand = new URLSearchParams(location.search).has('ohnelandschaft');   // V44: ?ohnelandschaft = Vergleich ohne die neue Landschaft
+  const noLand = hatParam('ohnelandschaft');   // V44: ?ohnelandschaft = Vergleich ohne die neue Landschaft
   if (!noLand) planLandscape();   // V44: Uferlinie, Gletschertäler, Wasserfälle mit Bachbetten (gräbt ins Gelände, deshalb vor Viadukt und Bergen)
   await step('planLandscape');
   // V33: kein Feuerwerk mehr über der Villa (dort wird nicht mehr gefeiert)

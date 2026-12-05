@@ -35,8 +35,10 @@ import { openChoice, DINE } from './venues.js';
 import { lifeSay } from './life.js';
 import { shared } from './core.js';
 import { toast } from './boat.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
+import { system } from './systeme.js';   // Neuaufbau Schritt 2
 
-export const UNTERHALTUNG = typeof location === 'undefined' || new URLSearchParams(location.search).get('unterhaltung') !== 'aus';
+export const UNTERHALTUNG = an('unterhaltung');
 export const UH = { ready: false, cur: null, n: 0, rounds: 0, changes: 0, max: 3 };   // V113: max = Fragen je Gespräch (plaudern.js: 4)
 const pick = a => a[Math.floor(Math.random() * a.length)];
 export const MOOD = { bew: 'bewundernd', resp: 'respektvoll', neid: 'neidisch', skep: 'skeptisch', furcht: 'ängstlich', hass: 'feindselig', dienst: 'dienstbeflissen' };
@@ -191,12 +193,12 @@ function init() {
   UH.ready = true;
   CIT_TALK.fn = talk;
   // wer weggeht, beendet das Gespräch
-  setInterval(() => {
+  system('unterhaltung-abstand', () => {   // Neuaufbau Schritt 2: vorher setInterval 1 s
     const S = UH.cur; if (!S) return;
     const a = S.c.ped.a, e = a && a.m.elements, p = player.p;
     if (!e || !a.on || (e[12] - p.x) ** 2 + (e[14] - p.z) ** 2 > 7 * 7 || player.fly) close();
     else if (!DINE.menuOpen && !S.pending) close();   // Karte mit Esc geschlossen
-  }, 1000);
+  }, { prio: 907, takt: 1 });
   if (window.vespera) window.vespera.unterhaltung = { UH, talk, answer, menu, close, OPTS, shift, moodOf, title, gerueht, BEFINDEN, MEINUNG, GABE, HERAB, ABSCHIED, BEF_TRAIT };
 }
 KT.hooks.push(why => { if (why === 'init') init(); });

@@ -16,6 +16,7 @@ import { stdMat } from './people-skeleton.js';
 import { landDist } from './island.js';
 import { fxEmit } from './particles.js';
 import { camera } from './core.js';
+import { an, hatParam } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 export const LAND = { NA: MOBILE ? 540 : 1080, shore: null, falls: [], glaciers: [], ready: false, mats: {}, stats: {}, planHooks: [] };   // V78: planHooks laufen am Ende von planLandscape (krater.js ebnet sein Lager)
 const Z0 = 100;   // der Krater ist um 100 m nach Norden versetzt (terrainInfo: z + 100)
@@ -127,7 +128,7 @@ export function buildLandscape() {
   LAND.mats.ice = snowy(stdMat({ color: 0x9cc3d6, roughness: 0.32, metalness: 0.05, emissive: 0x061419, envI: 0.6 }), 0.7);
   LAND.mats.clearIce = stdMat({ color: 0xcfe6f2, roughness: 0.14, metalness: 0.1, emissive: 0x0a1c24, envI: 0.9 });
   LAND.mats.rock = snowy(stdMat({ color: 0x3a3d42, roughness: 0.95, metalness: 0, envI: 0.15 }), 0.9);
-  if (!new URLSearchParams(location.search).has('ohnering')) buildCliffRing();   // ?ohnering = Vergleich mit dem groben Netz
+  if (!hatParam('ohnering')) buildCliffRing();   // ?ohnering = Vergleich mit dem groben Netz
   buildFalls();
   buildIce();
   for (const k in LAND.mats) LAND.mats[k].name = 'land.' + k;   // für labPick
@@ -318,7 +319,7 @@ export function updateFallSpray(dt) {
 /* ---------- V123: Schollen auf den echten Wellen ----------
    Gleicher Eisstoff, aber jede Scholle hebt sich mit den vier langen Wellenzügen aus water.js (uGW, wie das Wasser selbst),
    neigt sich mit dem Hang der Welle und treibt in kleinen Kreisen. Alles im Vertex-Shader, keine Rechnung je Bild auf der CPU. */
-export const WASSER123 = new URLSearchParams(location.search).get('wasser') !== 'alt';
+export const WASSER123 = an('wasser');
 function floeMat() {
   const m = snowy(stdMat({ color: 0x9cc3d6, roughness: 0.32, metalness: 0.05, emissive: 0x061419, envI: 0.6 }), 0.7);
   const prev = m.onBeforeCompile, pk = m.customProgramCacheKey();

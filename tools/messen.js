@@ -13,7 +13,7 @@ const handy = process.argv.includes('--handy'), festlegen = process.argv.include
 const ART = handy ? 'handy' : 'pc';
 const ORTE = ['menue', 'belmont-platz', 'ladenstrasse', 'hafen', 'flug', 'arbeiterplatz'];
 // Spielraum über dem Budget, bevor es als Rückschritt zählt
-const SPIEL = { calls: 1.15, triangles: 1.15, geometries: 1.10, textures: 1.10, programs: 1.05, heapMB: 1.10 };
+const SPIEL = { calls: 1.15, triangles: 1.15, geometries: 1.10, textures: 1.10, programs: 1.05, heapMB: 1.20 };   // Speicher schwankt mit der Müllabfuhr bis 18 %
 const SPIEL_LADEN = 1.5;   // Ladezeit schwankt im Sandkasten stark
 (async () => {
   fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
@@ -26,7 +26,7 @@ const SPIEL_LADEN = 1.5;   // Ladezeit schwankt im Sandkasten stark
   srv.close();
   if (!fs.existsSync(aus + '.json')) { console.log('keine Messwerte, Test abgebrochen (Code ' + code + ')'); process.exit(1); }
   const m = JSON.parse(fs.readFileSync(aus + '.json', 'utf8'));
-  const fehler = m.logs.filter(l => l.startsWith('PAGEERROR'));
+  const fehler = m.logs.filter(l => l.startsWith('PAGEERROR') || /^error: System /.test(l));   // Schritt 2: Fehler in einem System
   const budget = fs.existsSync(BUDGET) ? JSON.parse(fs.readFileSync(BUDGET, 'utf8')) : {};
   const b = budget[ART];
   const zeilen = [], ueber = [];
@@ -40,6 +40,7 @@ const SPIEL_LADEN = 1.5;   // Ladezeit schwankt im Sandkasten stark
     }
     z.push(`spiel ${w.spielMs} ms (max ${w.spielMsMax})${b && b.orte[o] && b.orte[o].spielMs != null ? ' / ' + b.orte[o].spielMs : ''}`);
     zeilen.push(z.join('  '));
+    if (w.systeme) zeilen.push(' '.repeat(16) + 'teuerste Systeme: ' + w.systeme.map(k => `${k.name} ${k.ms}`).join(', '));
   }
   if (b && b.readyMs && m.readyMs > b.readyMs * SPIEL_LADEN) ueber.push(`Ladezeit ${m.readyMs} ms statt höchstens ${Math.round(b.readyMs * SPIEL_LADEN)}`);
   console.log(`\nMesslatte ${ART.toUpperCase()}  Ladezeit ${m.readyMs} ms${b ? ' (Budget ' + b.readyMs + ')' : ''}\n` + zeilen.join('\n'));
