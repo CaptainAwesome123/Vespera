@@ -503,6 +503,12 @@ nicht mehr, dann bleibt das Artefakt ohne die großen Dateien und nur GitHub Pag
 
 ## Prüfen und bauen
 
+**Neuaufbau Schritt 7: Laternenlicht und Kanon.** `src/lampenlicht.js` backt beim Aufbau ein Raster (4 m) mit dem Licht
+aller Laternen (`bauLampenlicht(lamps, segs)` in `main.js`, rund 50 ms). Der Fassaden-Shader liest es mit
+`lampenlicht(vWorld)` (ein Texturzugriff, 1 = Mittel an den Hauswänden): Lichtinseln an den Laternen, dunklere Wand
+dazwischen, im Mittel gleich hell. Ohne Raster (Labore) bleibt alles wie vorher. Kanon: das Penthouse-Gemälde zeigt
+den Goldfächer über der nächtlichen Stadt statt eines Sonnenaufgangs.
+
 **Neuaufbau Schritt 6: Tasten und Fenster.**
 - `data/tasten.json` + `src/tasten.js`: jede Spielaktion (Bewegung, Kräfte, Stadt, Einstellungen) mit Standardtaste. Im
   Pausenmenü („Tastenbelegung“) lässt sie sich umlegen; `tasten.js` übersetzt den Druck im Spiel vor allen anderen Lauschern

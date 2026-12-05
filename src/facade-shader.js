@@ -1,6 +1,7 @@
 import { T, U, FOG_GLSL, SCHNEE, REGENGLAS, NAH, GLASSPIEGEL } from './core.js';
 import { addCollider } from './people-skeleton.js';
 import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
+import { LAMPENLICHT_GLSL } from './lampenlicht.js';   // Neuaufbau Schritt 7
 
 /* =====================================================================
    FASSADEN-SHADER: Fenster, Goldbänder, Ladenzeilen, Flutlicht
@@ -43,6 +44,7 @@ uniform float uRain;
 uniform vec4 uWind;
 #define BRICK_MEAN vec3(0.519, 0.287, 0.184)
 uniform float uTime; uniform vec3 uFogColor; uniform float uFogDensity; uniform vec3 uMoonDir; uniform vec3 uTeal; uniform vec3 uCam; uniform sampler2D uBrick; uniform float uBrickOn; uniform sampler2D uStone; uniform float uStoneOn; uniform sampler2D uWear; uniform float uWearOn; uniform float uWet; uniform float uSnowCover; uniform float uIce;
+${LAMPENLICHT_GLSL}
 varying vec3 vWorld; varying vec3 vN; varying vec3 vLN; varying vec3 vT; varying vec3 vTint; varying vec4 vParams; varying vec3 vRib; varying vec3 vLocal; varying vec3 vScale; varying float vFogDepth; varying vec4 vEdge;
 ${FOG_GLSL}
 float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
@@ -191,7 +193,10 @@ void main(){
   float blotch = vnoise(vec2(uW * 0.07 + vWorld.x * 0.01, vWorld.y * 0.05 + vWorld.z * 0.01));
   float weather = (1.0 - 0.32*streak) * (0.84 + 0.3*blotch) * (1.0 - 0.3*exp(-max(vWorld.y, 0.0)/5.0));
   vec3 stone = tex * weather * (0.02 + 0.03*sky + 0.07*moon);
-  stone += tex * vec3(1.0, 0.6, 0.3) * 0.12 * exp(-vWorld.y/14.0);
+  // Neuaufbau Schritt 7: Laternenschein von unten nach dem Laternenraster (Lichtinseln statt überall gleich); 0,3 bleibt als Streulicht
+  float lampW = 0.3 + 0.7 * lampenlicht(vWorld);
+  stone += tex * vec3(1.0, 0.6, 0.3) * 0.12 * exp(-vWorld.y/14.0) * lampW;
+  stone += tex * vec3(1.0, 0.62, 0.32) * 0.22 * max(lampW - 1.0, 0.0) * exp(-max(vWorld.y - 3.0, 0.0) / 5.0);   // Lichtfleck an der Wand direkt bei der Laterne
   stone += tex * uTeal * 0.3 * exp(-vWorld.y/70.0);
   stone += tex * vec3(0.1, 0.2, 0.3) * 0.08;
   // Glanz auf Fliesen und Granit: Spiegelung von Mond und Himmel
@@ -209,7 +214,7 @@ void main(){
     vec3 nb = normalize(abs(bDet) * n - sign(bDet) * (dFdx(relH) * r1 + dFdy(relH) * r2));
     float bm = dot(nb, uMoonDir) - dot(n, uMoonDir), bg = n.y - nb.y;
     stone *= clamp(1.0 + bm * 3.0 + bg * (1.2 + 2.5 * exp(-vWorld.y / 12.0)), 0.55, 1.6) * (1.0 - 0.28 * jmA * midFade);
-    stone += tex * vec3(1.0, 0.62, 0.3) * 0.25 * max(bg, 0.0) * exp(-vWorld.y / 10.0);
+    stone += tex * vec3(1.0, 0.62, 0.3) * 0.25 * max(bg, 0.0) * exp(-vWorld.y / 10.0) * lampW;
   }
   stone += gloss * (spec * vec3(0.5, 0.55, 0.6) * 0.35 + uFogColor * 1.6 * pow(1.0 - abs(dot(n, -vd0)), 3.0) * 0.4 + vec3(1.0, 0.6, 0.3) * 0.05 * exp(-vWorld.y/10.0));
 
