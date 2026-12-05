@@ -1,4 +1,4 @@
-import { T, U, scene, camera, MOBILE, LOW, renderer, MOON_DIR, moonLight, hemi, FOG_COLOR, shared, $ } from './core.js';
+import { T, U, scene, camera, MOBILE, LOW, renderer, MOON_DIR, moonLight, hemi, FOG_COLOR, shared, $, THREE_REV } from './core.js';
 import { segs, facadeMat } from './facade-shader.js';
 import { CLOCK } from './ragdoll.js';
 import { toast } from './boat.js';
@@ -200,7 +200,7 @@ export function fogAddScan() {
 /* ---------- Mondschatten (nur am PC): Gebäude und Autos werfen lange Schatten auf Straße und Gehweg ---------- */
 export function setupShadows() {
   if (LOW || new URLSearchParams(location.search).has('ohneSchatten')) return;   // V38: Mondschatten nur in der hohen Qualitätsstufe
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE_REV >= 180 ? T.PCFShadowMap : T.PCFSoftShadowMap;   // Schritt 3: in 0.187 ist PCF weich, PCFSoft entfällt renderer.shadowMap.autoUpdate = false;
   moonLight.castShadow = true;
   const sh = moonLight.shadow, c = sh.camera;
   sh.mapSize.set(2048, 2048); c.left = c.bottom = -150; c.right = c.top = 150; c.near = 10; c.far = 2200; c.updateProjectionMatrix();

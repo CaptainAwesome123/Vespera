@@ -173,8 +173,10 @@ async function precompile() {
   }
   for (const p of progs) {
     if (gl.getProgramParameter(p.program, gl.LINK_STATUS)) continue;
-    console.error('Shader-Fehler', p.name, p.cacheKey?.slice(0, 80), gl.getProgramInfoLog(p.program),
-      p.vertexShader ? gl.getShaderInfoLog(p.vertexShader) : '', p.fragmentShader ? gl.getShaderInfoLog(p.fragmentShader) : '');
+    // Neuaufbau Schritt 3: die fehlerhafte Zeile gleich mit ausgeben (sonst nur eine Zeilennummer)
+    const zeile = sh => { if (!sh) return ''; const log = gl.getShaderInfoLog(sh) || '', src = (gl.getShaderSource(sh) || '').split('\n'), m = log.match(/ERROR: \d+:(\d+):/);
+      return log + (m ? '\n   >> ' + (src[+m[1] - 1] || '').trim().slice(0, 300) : ''); };
+    console.error('Shader-Fehler', p.name, p.cacheKey?.slice(0, 80), gl.getProgramInfoLog(p.program), zeile(p.vertexShader), zeile(p.fragmentShader));
   }
   console.info(`Shader vorbereitet: ${progs.length} in ${Math.round(performance.now() - t0)} ms (Auftrag ${Math.round(tC - t0)} ms)` + (ext ? (faked.size ? ' (parallel)' : ' (nacheinander)') : ''));
 }

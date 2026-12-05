@@ -11,11 +11,11 @@
    ===================================================================== */
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
-import { T, renderer, ANISO, mergeGeos, MOBILE, LOW } from './core.js';
+import { T, renderer, ANISO, mergeGeos, MOBILE, LOW, linear, srgb } from './core.js';
 import { ladeVerwitterung } from './texturen.js';
 
 export const ASSET_BASE = new URL('../assets/', import.meta.url).href;
-export const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+export const THREE_CDN = (typeof window !== 'undefined' && window.VESPERA_THREE_BASE) || './vendor/three/';   // Neuaufbau Schritt 3: lokal, ?three=alt CDN 0.147
 export const manifest = { models: {}, textures: {}, placements: [], demo: null };
 export const assetStats = { models: 0, textures: 0, bytes: 0, errors: [] };
 const models = new Map(), textures = new Map();
@@ -54,7 +54,7 @@ export function loadModel(name) {
       root.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = o.receiveShadow = false;
-        const m = o.material; if (m && m.map) { m.map.encoding = T.sRGBEncoding; m.map.anisotropy = ANISO; }
+        const m = o.material; if (m && m.map) { srgb(m.map); m.map.anisotropy = ANISO; }
       });
       root.userData.asset = name;
       assetStats.models++;
@@ -82,7 +82,7 @@ export function loadTexture(name) {
   // V115: auf dem PC die größere Fassung (hd), auf Handy und in der niedrigen Qualitätsstufe die kleine
   const url = resolveAsset(def.hd && !MOBILE && !LOW ? def.hd : def.url);
   const pr = new Promise((resolve, reject) => {
-    const done = t => { if (def.srgb !== false) t.encoding = T.sRGBEncoding; t.anisotropy = ANISO; if (def.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(def.repeat[0], def.repeat[1]); } assetStats.textures++; resolve(t); };
+    const done = t => { if (def.srgb !== false) srgb(t); t.anisotropy = ANISO; if (def.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(def.repeat[0], def.repeat[1]); } assetStats.textures++; resolve(t); };
     const fail = err => { assetStats.errors.push(name + ': ' + (err.message || err)); textures.delete(name); reject(err); };
     if (/\.ktx2($|\?)/i.test(def.url)) loaders().ktx2Loader.load(url, done, undefined, fail);
     else new T.TextureLoader().load(url, done, undefined, fail);
@@ -150,7 +150,7 @@ export async function applyTextures() {
     for (const k of slots) if (wish[k]) { if (!manifest.textures[wish[k]]) return; try { got[k] = await loadTexture(wish[k]); } catch (e) { return; } }
     for (const k in got) {
       const t = got[k];
-      if (k !== 'map' && k !== 'emissiveMap') t.encoding = T.LinearEncoding;
+      if (k !== 'map' && k !== 'emissiveMap') linear(t);
       if (wish.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(wish.repeat[0], wish.repeat[1]); }
       mat[k] = t;
     }

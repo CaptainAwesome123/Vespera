@@ -1,4 +1,4 @@
-import { shared, canvasTex, freeAfterUpload, mulberry32, T, mergeGeos, scene, MOBILE, U, pick, R, rand, camera, ANISO, FOG_GLSL, FOGVIS, snowy, snowyNeu, TREE } from './core.js';
+import { shared, canvasTex, freeAfterUpload, mulberry32, T, mergeGeos, scene, MOBILE, U, pick, R, rand, camera, ANISO, FOG_GLSL, FOGVIS, snowy, snowyNeu, TREE, OUT_CHUNK, teilUpload, uvSetzen } from './core.js';
 import { planDeco } from './deco.js';
 import { personGeoHi, personShare, HQ } from './people-model.js';
 import { stdMat, MAT, addCollider, glowTex, paintMat, mergeColored, PAINT, personLook, BL_H } from './people-skeleton.js';
@@ -1593,7 +1593,7 @@ export function streetDetail(mat, walk) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(mix(normal, normalize(vNormal), max(sdPud * 0.9, sdSnow * 0.7)));
         normal = normalize(normal + vec3(sdRip.x, 0.0, sdRip.y) * 0.25 * sdPud);`)
-      .replace('#include <output_fragment>', `{
+      .replace(OUT_CHUNK, `{
         vec3 sdV = normalize(cameraPosition - vSdW);
         float sdLR = 0.0;   // V54: Lichtsäulen der Laternen im Nassen
         // V30: warmes Laternenlicht: Lichtkreis um jeden Mast und ein gestreckter Glanz auf nassen Steinen, Pfützen und Schnee
@@ -1652,7 +1652,7 @@ export function streetDetail(mat, walk) {
         outgoingLight = mix(outgoingLight, sdR, clamp(sdFr * sdK * 1.25, 0.0, 0.92));
         outgoingLight += vec3(1.0, 0.68, 0.36) * sdLR * clamp(0.15 + 0.85 * uWet + sdPud, 0.0, 1.0) * (1.0 - sdSnow) * sdTop * 1.4;
       }
-      #include <output_fragment>`);
+      ${OUT_CHUNK}`);
   };
 }
 export function buildGround() {
@@ -1676,7 +1676,7 @@ export function buildGround() {
       vec4 wpU = modelMatrix * instanceMatrix * vec4(position, 1.0);
       vec3 nU = normalize(mat3(modelMatrix * instanceMatrix) * normal);
       vTop = step(0.5, nU.y);
-      vUv = vTop > 0.5 ? wpU.xz / 3.0 : vec2(wpU.x + wpU.z, wpU.y * 4.0) / 3.0;
+      ${uvSetzen('vTop > 0.5 ? wpU.xz / 3.0 : vec2(wpU.x + wpU.z, wpU.y * 4.0) / 3.0')}
       vHalf = 0.5 * vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz));
       vLoc = position.xz * 2.0 * vHalf; vWq = wpU.xz;`);
     // Bordstein: Granit mit feiner Körnung und Stoßfugen alle 1,2 m
@@ -1747,7 +1747,7 @@ export function updateLampFx() {
   }
   for (const g of F.geos) g.instanceCount = k;
   for (const m of F.meshes) m.visible = k > 0;
-  if (k) { F.live.updateRange.offset = 0; F.live.updateRange.count = k * 4; F.live.needsUpdate = true; }
+  if (k) { teilUpload(F.live, 0, k * 4); F.live.needsUpdate = true; }
 }
 export function buildLampFx(heads) {
   const n = heads.length, src = new Float32Array(n * 4), cap = Math.min(n, 2048);
@@ -2280,7 +2280,7 @@ export function worldUVMat(mat, sc) {
         #ifdef USE_INSTANCING
           wq = modelMatrix * instanceMatrix * vec4(position, 1.0);
         #endif
-        vec3 nq = abs(normal); vUv = (nq.y > 0.5 ? wq.xz : nq.x > 0.5 ? wq.zy : wq.xy) / ${sc.toFixed(2)}; }`);
+        vec3 nq = abs(normal); ${uvSetzen('(nq.y > 0.5 ? wq.xz : nq.x > 0.5 ? wq.zy : wq.xy) / ' + sc.toFixed(2))} }`);
   };
   return mat;
 }
@@ -2728,7 +2728,7 @@ export function compactor(im) {
       // V77: nur den belegten Teil der Lagen hochladen (vorher jedes Bild der ganze Puffer, auch für Figuren, die es gerade nicht gibt);
       // ist die Stufe leer und war es schon, gar nichts
       if (this.n === 0 && im.count === 0) { if (!this.dirty && !this.dDirty) return; }
-      im.count = this.n; const ur = im.instanceMatrix.updateRange; ur.offset = 0; ur.count = this.n > 0 ? this.n * 16 : -1;
+      im.count = this.n; teilUpload(im.instanceMatrix, 0, this.n > 0 ? this.n * 16 : -1);
       if (this.n > 0) im.instanceMatrix.needsUpdate = true; if (this.dDirty && DA) { DA.needsUpdate = true; this.dDirty = false; } if (this.dirty && im.instanceColor) { im.instanceColor.needsUpdate = true; if (im.geometry.attributes.aGait) im.geometry.attributes.aGait.needsUpdate = true; if (im.geometry.attributes.aLive) im.geometry.attributes.aLive.needsUpdate = true; this.dirty = false; } },
   };
 }

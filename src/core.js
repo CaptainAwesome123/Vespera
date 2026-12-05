@@ -12,6 +12,51 @@ export { REVZ };
    ===================================================================== */
 
 export const T = THREE;
+/* ---------- Neuaufbau Schritt 3: three.js 0.187 (vendor/three) mit dem Bild von 0.147 (?three=alt) ----------
+   Seit 0.152 rechnet three mit Farbverwaltung und seit 0.155 mit physikalischen Lichtstärken. Vespera ist auf das alte
+   Verhalten abgestimmt, deshalb hier an einer Stelle zurück auf das alte Bild:
+   - Farbverwaltung aus, Ausgabe linear (wie 0.147 ohne outputEncoding): Hex-Farben und Shaderwerte bleiben gleich.
+   - Lichter wie früher: alle Lichtfarben mal PI und die alte lineare Abschwächung der Punktlichter (Shader-Baustein).
+   - srgb(t)/linear(t) statt t.encoding, OUT_CHUNK statt '#include <output_fragment>'. */
+export const THREE_REV = parseInt(T.REVISION, 10);
+export const OUT_CHUNK = THREE_REV >= 154 ? '#include <opaque_fragment>' : '#include <output_fragment>';
+export function srgb(t) { if (t) { if (THREE_REV >= 152) t.colorSpace = T.SRGBColorSpace; else t.encoding = T.sRGBEncoding; } return t; }
+// Texturkoordinate im Vertex-Shader setzen: bis 0.150 eine gemeinsame vUv, danach je Karte eine eigene (vMapUv …)
+const UV_KARTEN = [['USE_MAP', 'vMapUv'], ['USE_NORMALMAP', 'vNormalMapUv'], ['USE_ROUGHNESSMAP', 'vRoughnessMapUv'], ['USE_METALNESSMAP', 'vMetalnessMapUv'],
+  ['USE_EMISSIVEMAP', 'vEmissiveMapUv'], ['USE_AOMAP', 'vAoMapUv'], ['USE_BUMPMAP', 'vBumpMapUv'], ['USE_ALPHAMAP', 'vAlphaMapUv'], ['USE_UV', 'vUv']];
+export function uvSetzen(expr) {
+  if (THREE_REV < 151) return `vUv = ${expr};`;
+  return `{ vec2 uvNeu = ${expr};\n` + UV_KARTEN.map(([d, v]) => `#ifdef ${d}\n ${v} = uvNeu;\n#endif`).join('\n') + '\n}';
+}
+export function uvVerschieben(expr) {   // zu allen Kartenkoordinaten etwas addieren
+  if (THREE_REV < 151) return `vUv += ${expr};`;
+  return UV_KARTEN.map(([d, v]) => `#ifdef ${d}\n ${v} += ${expr};\n#endif`).join('\n');
+}
+// Hochzuladender Teil eines Puffers (0.147: updateRange, ab 0.159: addUpdateRange); count < 0 = alles
+export function teilUpload(at, offset, count) {
+  if (at.addUpdateRange) { at.clearUpdateRanges(); if (count >= 0) at.addUpdateRange(offset, count); }
+  else { at.updateRange.offset = offset; at.updateRange.count = count; }
+}
+export function linear(t) { if (t) { if (THREE_REV >= 152) t.colorSpace = T.NoColorSpace; else t.encoding = T.LinearEncoding; } return t; }
+if (THREE_REV >= 152) T.ColorManagement.enabled = false;
+if (THREE_REV >= 155) {
+  const C = T.ShaderChunk, rep = (k, a, b) => { if (!C[k].includes(a)) console.warn('three-Anpassung: Stelle fehlt', k, a.slice(0, 40)); C[k] = C[k].replace(a, b); };
+  rep('lights_pars_begin', 'vec3 irradiance = ambientLightColor;', 'vec3 irradiance = ambientLightColor * PI;');
+  rep('lights_pars_begin', 'vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );', 'vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight ) * PI;');
+  rep('lights_pars_begin', 'light.color = directionalLight.color;', 'light.color = directionalLight.color * PI;');
+  rep('lights_pars_begin', 'light.color = pointLight.color;', 'light.color = pointLight.color * PI;');
+  rep('lights_pars_begin', 'light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * PI;');
+  // Neuere Versionen ziehen vom diffusen Licht den Glanzanteil ab (Fresnel, Mehrfachstreuung): Vespera wird dadurch dunkler
+  // und matter. Für das alte Bild die drei Stellen wie in 0.147.
+  rep('lights_physical_pars_fragment', 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );', 'reflectedLight.directDiffuse += irradiance * diffuseBRDF;');
+  rep('lights_physical_pars_fragment', 'reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;', 'reflectedLight.directSpecular += irradiance * specularBRDF;');
+  rep('lights_physical_pars_fragment', 'vec3 diffuse = irradiance * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - singleScattering - multiScattering );', 'vec3 diffuse = irradiance * BRDF_Lambert( material.diffuseContribution );');
+  C.lights_pars_begin = C.lights_pars_begin.replace(/float getDistanceAttenuation\([^)]*\) \{[\s\S]*?\n\}\n/, `float getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {
+	if ( cutoffDistance > 0.0 && decayExponent > 0.0 ) return pow( saturate( - lightDistance / cutoffDistance + 1.0 ), decayExponent );
+	return 1.0;
+}
+`);
+}
 
 /* ---------- V29: Matrizen nur neu rechnen, wenn sich etwas bewegt hat ----------
    three.js setzt jede Matrix in jedem Bild neu zusammen (rund 3000 Objekte) und multipliziert sie mit der Matrix der
@@ -74,6 +119,7 @@ export const LOW = QUALITY === 'niedrig';
 export const renderer = new T.WebGLRenderer({ canvas, antialias: !MOBILE && /[?&]lab=/.test(location.search), powerPreference: 'high-performance' });
 export const ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy());
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOBILE ? 1 : 1.5));
+if (THREE_REV >= 152) renderer.outputColorSpace = T.LinearSRGBColorSpace;   // Neuaufbau Schritt 3: Ausgabe wie 0.147
 // V36: Shader nicht sofort nach dem Übersetzen abfragen. Die sofortige Fehlerprüfung zwingt den Grafiktreiber, jeden Shader
 // einzeln und blockierend fertig zu übersetzen (unter Windows/Direct3D teils Sekunden je Shader, bis Chrome die Grafik abbricht).
 // boot.js übersetzt stattdessen alle Shader beim Laden parallel und prüft sie danach selbst. ?shaderlog schaltet die alte Prüfung ein.

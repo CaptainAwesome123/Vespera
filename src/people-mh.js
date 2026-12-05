@@ -16,7 +16,7 @@
    kleid mit Perlenmieder, Fransen und Trägern, Cloche-Hüte der Damen. Kacheln
    anderer Größe erreicht tileMap (Verschieben und Skalieren der Atlas-UV).
    ===================================================================== */
-import { T, MOBILE, ANISO, renderer } from './core.js';
+import { T, MOBILE, ANISO, renderer, srgb } from './core.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { resolveAsset, assetStats } from './assets.js';
@@ -52,7 +52,7 @@ export async function loadPeople() {
     // V44: der Atlas ist 2048 x 5120 px; wenn die Grafik so große Texturen nicht hält, nimmt auch der PC die halbe Fassung
     const small = MOBILE || renderer.capabilities.maxTextureSize < Math.max(meta.atlas.w, meta.atlas.h);
     const tex = await new Promise((ok, no) => new T.TextureLoader().load(resolveAsset(small ? 'people/people-atlas-m.webp' : 'people/people-atlas.webp'), ok, undefined, no));
-    tex.encoding = T.sRGBEncoding; tex.anisotropy = Math.min(MOBILE ? 4 : 8, ANISO);   // V44: 8 am PC, Gesichter und Hände bleiben schräg scharf
+    srgb(tex); tex.anisotropy = Math.min(MOBILE ? 4 : 8, ANISO);   // V44: 8 am PC, Gesichter und Hände bleiben schräg scharf
     if (MHP.late) throw new Error('zu spät geladen');   // Stadt ist schon mit den gebauten Figuren entstanden
     HRIG.m = meta.rig.m; HRIG.f = meta.rig.f; HRIG.tex = tex; HRIG.tile = meta.atlas.tile / meta.atlas.w;
     MHP.meta = meta; MHP.ready = true; PB.geo = mhPersonGeo;

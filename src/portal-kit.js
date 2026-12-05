@@ -1,4 +1,4 @@
-import { T } from './core.js';
+import { T, srgb, linear } from './core.js';
 import { stdMat } from './people-skeleton.js';
 import { loadTexture } from './assets.js';
 
@@ -45,7 +45,7 @@ function pullDepth(mat, key) {
 export function kitMats() {
   if (KM) return KM;
   const col = ph(200, 190, 170), nrm = ph(128, 128, 255), orm = ph(255, 200, 0);
-  col.encoding = T.sRGBEncoding;
+  srgb(col);
   const kit = stdMat({ map: col, normalMap: nrm, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, vertexColors: true, alphaTest: 0.5,
     emissive: 0x58493a, emissiveMap: col, envI: 0.32 });
   kit.normalScale = new T.Vector2(1.4, 1.4);
@@ -53,9 +53,9 @@ export function kitMats() {
   KM = { kit, glow };
   // Atlas laden; die Programme bleiben dieselben (Platzhalter haben dieselben Plätze)
   const set = (name, fn) => loadTexture(name).then(t => { fn(t); }).catch(() => {});
-  set('portal-color', t => { t.encoding = T.sRGBEncoding; kit.map = kit.emissiveMap = glow.map = t; });
-  set('portal-normal', t => { t.encoding = T.LinearEncoding; kit.normalMap = t; });
-  set('portal-orm', t => { t.encoding = T.LinearEncoding; kit.roughnessMap = kit.metalnessMap = t; });
+  set('portal-color', t => { srgb(t); kit.map = kit.emissiveMap = glow.map = t; });
+  set('portal-normal', t => { linear(t); kit.normalMap = t; });
+  set('portal-orm', t => { linear(t); kit.roughnessMap = kit.metalnessMap = t; });
   return KM;
 }
 

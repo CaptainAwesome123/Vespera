@@ -14,7 +14,7 @@
      blankes Kupfer an Kanten, Stehfalze, auf Wunsch goldene Rippen.
    Aus mit ?texturen=aus.
    ===================================================================== */
-import { T, U } from './core.js';
+import { T, U, linear } from './core.js';
 import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 export const TEXTUREN = an('texturen');
@@ -123,7 +123,7 @@ let geladen = false;
 export function ladeVerwitterung(loadTexture) {
   if (!TEXTUREN || geladen) return; geladen = true;
   loadTexture('verwitterung').then(t => {
-    t.encoding = T.LinearEncoding; t.wrapS = t.wrapT = T.RepeatWrapping;
+    linear(t); t.wrapS = t.wrapT = T.RepeatWrapping;
     U.uWear.value = t; U.uWearOn.value = 1;
   }).catch(() => {});
 }

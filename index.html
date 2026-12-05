@@ -237,13 +237,16 @@ kbd { font: 600 12px/1 var(--body); letter-spacing: 0.08em; color: var(--gold-hi
   </div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/jsm/"
-  }
-}
+<script>
+// Neuaufbau Schritt 3: three.js 0.187 liegt im Repo (vendor/three). ?three=alt lädt zum Vergleich die alte 0.147 vom CDN.
+(function () {
+  var alt = /[?&]three=alt(&|$)/.test(location.search);
+  var b = alt ? 'https://cdn.jsdelivr.net/npm/three@0.147.0/' : './vendor/three/';
+  var m = document.createElement('script'); m.type = 'importmap';
+  m.textContent = JSON.stringify({ imports: { 'three': b + 'build/three.module.js', 'three/addons/': b + 'examples/jsm/' } });
+  document.currentScript.after(m);
+  window.VESPERA_THREE_BASE = b;
+})();
 </script>
 <script type="module" src="src/boot.js"></script>
 

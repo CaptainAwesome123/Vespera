@@ -503,6 +503,16 @@ nicht mehr, dann bleibt das Artefakt ohne die großen Dateien und nur GitHub Pag
 
 ## Prüfen und bauen
 
+**Neuaufbau Schritt 3: three.js 0.187.** three.js liegt jetzt im Repo unter `vendor/three/` (nur die Dateien, die das
+Spiel lädt) und kommt nicht mehr vom CDN. `?three=alt` lädt wie früher 0.147.0 von jsdelivr, zum Vergleich.
+- Versionsunterschiede fängt `core.js` an einer Stelle ab: `THREE_REV`, `srgb()`/`linear()` (statt `encoding`),
+  `OUT_CHUNK` (`opaque_fragment` statt `output_fragment`), `uvSetzen()`/`uvVerschieben()` (eigene UV je Karte ab r151),
+  `teilUpload()` (statt `updateRange`). Eigene Shader benutzen diese Helfer, nie die Chunk-Namen direkt.
+- Damit das Bild gleich bleibt: Farbmanagement aus, Ausgabe linear wie bisher; ab r155 werden die Licht-Chunks so
+  angepasst, dass Lichter wie im alten Modus wirken (Farben mal PI, alte Abschwächung, ohne die neue Energieerhaltung).
+- Schatten: `PCFSoftShadowMap` gibt es nicht mehr, ab r180 `PCFShadowMap`.
+- Die Prüfwerkzeuge laden three aus `node_modules` (0.147.0); für 0.187 reicht der Ordner `vendor/three`.
+
 **Neuaufbau Schritt 2: Systeme und Einstellungen.**
 - `src/systeme.js`: jedes Bild läuft als Liste von Systemen `system(name, fn, { prio, takt })`. `frame()` in
   `performance.js` belegt `welt` 100, `bewegung` 200, `kamera` 300, `spielermodell` 400, `atmosphaere` 500,

@@ -13,7 +13,7 @@
    In der Ansicht von hinten trägt die Figur es vor sich (große Dinge mit
    beiden Händen, kleine in der rechten Hand).
    ===================================================================== */
-import { T, scene, camera, MOBILE, mergeGeos } from './core.js';
+import { T, scene, camera, MOBILE, mergeGeos, teilUpload } from './core.js';
 import { nearBoxes, paintMat, mergeColored, removeColliders, addCollider } from './people-skeleton.js';
 import { MOV, FURN } from './entrances.js';
 import { STREET } from './serpentine.js';
@@ -338,12 +338,12 @@ function furnHide(e) {
     for (let i = 0; i < n; i += 3) { a[o + i] = x; a[o + i + 1] = y; a[o + i + 2] = z; }
     const u = per.get(at) || { o: o, e: o + n }; u.o = Math.min(u.o, o); u.e = Math.max(u.e, o + n); per.set(at, u);
   }
-  for (const [at, u] of per) { at.updateRange.offset = u.o; at.updateRange.count = u.e - u.o; at.needsUpdate = true; }
+  for (const [at, u] of per) { teilUpload(at, u.o, u.e - u.o); at.needsUpdate = true; }
 }
 function furnShow(e) {
   const per = new Map();
   for (const { r, pos } of e.saved || []) { const at = r.geo.attributes.position; at.array.set(pos, r.o * 3); const u = per.get(at) || { o: r.o * 3, e: r.o * 3 + pos.length }; u.o = Math.min(u.o, r.o * 3); u.e = Math.max(u.e, r.o * 3 + pos.length); per.set(at, u); }
-  for (const [at, u] of per) { at.updateRange.offset = u.o; at.updateRange.count = u.e - u.o; at.needsUpdate = true; }
+  for (const [at, u] of per) { teilUpload(at, u.o, u.e - u.o); at.needsUpdate = true; }
   e.saved = null;
 }
 export function furnBody(e) {
