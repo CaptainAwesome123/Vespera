@@ -1,0 +1,148 @@
+[
+ {
+  "id": "tagebuch",
+  "wo": "lager",
+  "at": [
+   -6.2,
+   1,
+   -0.6
+  ],
+  "n": "Alexanders Tagebuch, 3. März 1919",
+  "h": "Im Vorratsschuppen des alten Lagers, auf dem Kartentisch.",
+  "m": "buch",
+  "t": "„Brekke sagt, wir müssen umkehren, die Hunde sind am Ende. Ich habe ihm den doppelten Lohn geboten, wenn wir noch zwei Tage gehen. Er hat angenommen. Jeder nimmt an, wenn man genug bietet.“"
+ },
+ {
+  "id": "wimpel",
+  "wo": "lager",
+  "at": [
+   0.8,
+   0.02,
+   -7.4
+  ],
+  "n": "Der Wimpel der Nordstern-Expedition",
+  "h": "Am Fahnenmast des alten Lagers.",
+  "m": "wimpel",
+  "t": "Blau mit einem goldenen Stern, von der Eisluft zerfranst. Fünf Namen sind auf die Rückseite gestickt. Auf der neuen Fahne, die ein Jahr später über der Baustelle wehte, stand nur noch ein V."
+ },
+ {
+  "id": "sextant",
+  "wo": "lager",
+  "at": [
+   7.6,
+   0.5,
+   -4.4
+  ],
+  "n": "Kapitän Brekkes Sextant",
+  "h": "Auf einem der Schlitten im alten Lager.",
+  "m": "sextant",
+  "t": "Nils Brekke führte die Schlitten über das Eis. Später kaufte Alexander ihm seinen Anteil am Fund ab, für eine Summe, von der Brekke nie wieder arbeiten musste. Im Polarclub reden die beiden bis heute nur über das Wetter."
+ },
+ {
+  "id": "fotoplatte",
+  "wo": "lager",
+  "at": [
+   4.2,
+   0.03,
+   6.7
+  ],
+  "n": "Wendts Fotoplatte",
+  "h": "Vor einem der Zelte des alten Lagers.",
+  "m": "platte",
+  "t": "Paul Wendt fotografierte alles. Auf dieser Glasplatte stehen alle fünf am Kraterrand, Arm in Arm. Auf den Abzügen, die später im Kurier erschienen, stand Alexander allein."
+ },
+ {
+  "id": "pflock",
+  "wo": "pflock",
+  "n": "Der Claim-Pflock",
+  "h": "Draußen am Felsrand, unterhalb des alten Lagers, mit Blick auf die Stadt.",
+  "m": "pflock",
+  "t": "Ein Eisenpflock mit Messingschild: „Claim A. · 1919“. Damit steckte Alexander seinen Anspruch ab, als hier nichts war als Eis. Heute leuchtet unten eine Stadt, die ihm gehört, und viele, die darin wohnen, fragen sich, ob ein Pflock dafür genügt."
+ },
+ {
+  "id": "glocke",
+  "wo": "glocke",
+  "n": "Die Schlittenglocke",
+  "h": "Oben auf dem großen Gletscher im Westen, wo die Schlitten über das Eis kamen.",
+  "m": "glocke",
+  "t": "Die Messingglocke vom Leitschlitten. Sie läutete, damit im Schneesturm keiner verloren ging. Einmal, sagt Brekke, ging trotzdem einer verloren: der Hund Tor, Wendts Liebling. Alexander ließ nicht anhalten."
+ },
+ {
+  "id": "pickel",
+  "wo": "blau",
+  "at": [
+   5.6,
+   1.4,
+   18.5
+  ],
+  "n": "Halvorsens Eispickel",
+  "h": "In der Blauen Grotte, in der Eiswand des Doms.",
+  "m": "pickel",
+  "t": "Eingraviert: „I. H., Bergen 1912“. Dr. Ingrid Halvorsen war die Geologin der Expedition und die Erste, die verstand, dass dieser Krater kein Vulkan war."
+ },
+ {
+  "id": "feldbuch",
+  "wo": "blau",
+  "at": [
+   -2.1,
+   0.61,
+   9.6
+  ],
+  "n": "Halvorsens Feldbuch",
+  "h": "In der Blauen Grotte, auf einer Kiste am Eingang.",
+  "m": "buch",
+  "t": "„Die Splitter geben Wärme ab, ohne zu schmelzen. Ich muss die Akademie in Oslo unterrichten. A. sagt: noch nicht. A. sagt immer: noch nicht.“ Die Akademie erfuhr es aus der Zeitung, sechs Jahre später."
+ },
+ {
+  "id": "splitterBlau",
+  "wo": "blau",
+  "at": [
+   0.6,
+   0.7,
+   29.2
+  ],
+  "n": "Ein blauer Meteoritensplitter",
+  "h": "Ganz hinten in der Blauen Grotte, wo das Eis leuchtet.",
+  "m": "splitter",
+  "t": "Ein Splitter vom Rand des Einschlags. Er glimmt kalt und blau, aber er gibt keine Kraft. Die gab nur der Kern, und nur dem, der ihn als Erster berührte."
+ },
+ {
+  "id": "funk",
+  "wo": "spalte",
+  "at": [
+   3,
+   0.51,
+   33.6
+  ],
+  "n": "Saalfelds Funkgerät",
+  "h": "In der Kristallspalte, in der Kammer am Ende.",
+  "m": "funk",
+  "t": "Der Funker Emil Saalfeld hatte die letzte Meldung schon getippt: „Fund gemacht. Erbitten Anweisung.“ Sie wurde nie gesendet. Alexander ließ das Gerät abschalten. Die Batterien, sagte er, brauche man für die Lampen."
+ },
+ {
+  "id": "kompass",
+  "wo": "spalte",
+  "at": [
+   -1.6,
+   0.06,
+   36.4
+  ],
+  "n": "Alexanders Taschenkompass",
+  "h": "In der Kristallspalte, vor den großen Splittern.",
+  "m": "kompass",
+  "t": "Die Nadel zeigt nicht nach Norden. Seit 1919 zeigt sie zur Mitte des Kraters, dorthin, wo der Kern lag und heute das Belmont steht. Alexander hat ihn hier liegen lassen. Er brauchte keinen Kompass mehr."
+ },
+ {
+  "id": "splitterViolett",
+  "wo": "spalte",
+  "at": [
+   2.6,
+   1.1,
+   39.6
+  ],
+  "n": "Der violette Splitter",
+  "h": "In der Kristallspalte, im Eis über der Splitterkammer.",
+  "m": "splitter2",
+  "t": "Hier lagen die ersten Splitter, und ihr Leuchten wies der Expedition den Weg zur Mitte des Kraters. Dieser ist größer als die anderen und schimmert violett. Kraft gibt auch er keine. Ein Sammler in Paris würde trotzdem ein Vermögen bieten."
+ }
+]

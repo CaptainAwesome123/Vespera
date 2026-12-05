@@ -13,7 +13,7 @@ function load(f) {
   for (const n of ast.body) {
     if (n.type === 'ImportDeclaration') {
       const s = n.source.value;
-      if (!s.startsWith('.')) { for (const sp of n.specifiers) m.external = (m.external || new Set()).add(sp.local.name); continue; }
+      if (!s.startsWith('.') || s.endsWith('.json')) { for (const sp of n.specifiers) m.external = (m.external || new Set()).add(sp.local.name); continue; }
       const d = path.posix.normalize(path.posix.join(path.posix.dirname(f), s)); m.deps.push(d);
       for (const sp of n.specifiers) m.imported[sp.local.name] = { from: d, name: sp.imported ? sp.imported.name : 'default' };
     } else if (n.type === 'ExportNamedDeclaration' && n.declaration) {
@@ -48,7 +48,7 @@ for (const f of order) {
 console.log('TDZ risks:', bad);
 
 // 2. Freie Namen: Bezeichner, die weder lokal, noch importiert, noch Browser-Globale sind (Tippfehler, vergessene Importe)
-const BUILTIN = new Set(Object.getOwnPropertyNames(globalThis).concat(['window', 'document', 'navigator', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'localStorage', 'location', 'AudioContext', 'webkitAudioContext', 'devicePixelRatio', 'innerWidth', 'innerHeight', 'Image', 'ImageData', 'OffscreenCanvas', 'fetch', 'Blob', 'URL', 'URLSearchParams', 'screen', 'matchMedia', 'getComputedStyle', 'alert', 'DeviceOrientationEvent', 'DeviceMotionEvent', 'Audio', 'Event', 'KeyboardEvent', 'MouseEvent', 'PointerEvent', 'TouchEvent', 'CustomEvent', 'history', 'HTMLElement', 'HTMLCanvasElement', 'CanvasRenderingContext2D', 'Path2D', 'WebGLRenderingContext', 'WebGL2RenderingContext', 'ResizeObserver', 'IntersectionObserver', 'MutationObserver', 'AbortController', 'Request', 'Response', 'Headers', 'FormData', 'Worker', 'MessageChannel', 'crypto', 'visualViewport', 'scrollTo', 'open', 'close', 'focus', 'blur', 'undefined', 'arguments']));
+const BUILTIN = new Set(Object.getOwnPropertyNames(globalThis).concat(['window', 'document', 'navigator', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'localStorage', 'sessionStorage', 'location', 'AudioContext', 'webkitAudioContext', 'devicePixelRatio', 'innerWidth', 'innerHeight', 'Image', 'ImageData', 'OffscreenCanvas', 'fetch', 'Blob', 'URL', 'URLSearchParams', 'screen', 'matchMedia', 'getComputedStyle', 'alert', 'DeviceOrientationEvent', 'DeviceMotionEvent', 'Audio', 'Event', 'KeyboardEvent', 'MouseEvent', 'PointerEvent', 'TouchEvent', 'CustomEvent', 'history', 'HTMLElement', 'HTMLCanvasElement', 'CanvasRenderingContext2D', 'Path2D', 'WebGLRenderingContext', 'WebGL2RenderingContext', 'ResizeObserver', 'IntersectionObserver', 'MutationObserver', 'AbortController', 'Request', 'Response', 'Headers', 'FormData', 'Worker', 'MessageChannel', 'crypto', 'visualViewport', 'scrollTo', 'open', 'close', 'focus', 'blur', 'undefined', 'arguments']));
 function pat(p, cb) {
   if (!p) return;
   if (p.type === 'Identifier') cb(p.name);

@@ -1,0 +1,289 @@
+{
+ "hotel": {
+  "n": "Hotel",
+  "secs": [
+   "hotel"
+  ],
+  "leute": "das Personal des Belmont",
+  "kurz": "Hotelpersonal",
+  "spr": "Etagenkellner Lorenz Brandt",
+  "kund": "elite",
+  "axis": "personal",
+  "cos": [],
+  "preis": {
+   "t": "Zimmerpreise",
+   "n": [
+    "gesenkt",
+    "üblich",
+    "exklusiv"
+   ],
+   "d": [
+    1.1,
+    1,
+    0.93
+   ],
+   "m": [
+    0.85,
+    1,
+    1.2
+   ],
+   "ruf": [
+    {
+     "buerger": 0.3,
+     "elite": -0.3
+    },
+    null,
+    {
+     "elite": 0.15,
+     "buerger": -0.25
+    }
+   ],
+   "h": [
+    "Auch Bürger leisten sich eine Nacht im Belmont. In den Salons rümpft man die Nase.",
+    "Die Preise, die man vom ersten Haus der Stadt erwartet.",
+    "Nur das Feinste für die Feinsten. Die Elite schätzt es, die Bürger bleiben draußen."
+   ]
+  }
+ },
+ "industrie": {
+  "n": "Werke",
+  "secs": [
+   "industrie"
+  ],
+  "leute": "die Arbeiter der Werke",
+  "kurz": "Werksarbeiter",
+  "spr": "Werkmeister Hannes Kröger",
+  "kund": "buerger",
+  "axis": "arbeiter",
+  "cos": [
+   "stahl",
+   "glas",
+   "radio",
+   "krist"
+  ],
+  "preis": {
+   "t": "Abgabepreise",
+   "n": [
+    "Kampfpreise",
+    "Marktpreis",
+    "Höchstpreise"
+   ],
+   "d": [
+    1.12,
+    1,
+    0.84
+   ],
+   "m": [
+    0.86,
+    1,
+    1.2
+   ],
+   "ruf": [
+    {
+     "elite": -0.25,
+     "buerger": 0.15
+    },
+    null,
+    {
+     "buerger": -0.2,
+     "presse": -0.1
+    }
+   ],
+   "h": [
+    "Billiger als jeder andere. Die übrigen Fabrikherren schäumen, die Bürger freut es.",
+    "Was der Markt hergibt.",
+    "Wer Stahl und Glas braucht, zahlt, was Alexander verlangt. Der Kurier rechnet nach."
+   ]
+  }
+ },
+ "verkehr": {
+  "n": "Verkehr",
+  "secs": [
+   "verkehr"
+  ],
+  "leute": "die Bahner, Fährleute und Luftschiffer",
+  "kurz": "Verkehrspersonal",
+  "spr": "Wagenführer Emil Rautenberg",
+  "kund": "buerger",
+  "axis": "arbeiter",
+  "cos": [
+   "tram",
+   "luft",
+   "nord"
+  ],
+  "preis": {
+   "t": "Fahrpreise",
+   "n": [
+    "halber Preis",
+    "üblich",
+    "doppelt"
+   ],
+   "d": [
+    1.14,
+    1,
+    0.82
+   ],
+   "m": [
+    0.82,
+    1,
+    1.25
+   ],
+   "ruf": [
+    {
+     "arbeiter": 0.3,
+     "buerger": 0.25
+    },
+    null,
+    {
+     "arbeiter": -0.4,
+     "buerger": -0.3
+    }
+   ],
+   "h": [
+    "Die halbe Stadt fährt für fünfzig Funken zur Arbeit. Das vergisst das Viertel nicht.",
+    "Ein Lumen die Fahrt.",
+    "Zwei Lumen die Fahrt. Wer im Arbeiterviertel wohnt, geht wieder zu Fuß durch den Schnee."
+   ]
+  }
+ },
+ "handel": {
+  "n": "Läden",
+  "secs": [
+   "handel",
+   "luxus"
+  ],
+  "leute": "die Ladenangestellten",
+  "kurz": "Ladenpersonal",
+  "spr": "Verkäuferin Ilse Marold",
+  "kund": "buerger",
+  "axis": "arbeiter",
+  "cos": [],
+  "preis": {
+   "t": "Ladenpreise",
+   "n": [
+    "Rabatt",
+    "üblich",
+    "gesalzen"
+   ],
+   "d": [
+    1.12,
+    1,
+    0.85
+   ],
+   "m": [
+    0.87,
+    1,
+    1.18
+   ],
+   "ruf": [
+    {
+     "buerger": 0.25
+    },
+    null,
+    {
+     "buerger": -0.25
+    }
+   ],
+   "h": [
+    "Volle Läden, schmale Spannen.",
+    "Die üblichen Preise.",
+    "Die Kundschaft murrt und kauft nur noch das Nötige."
+   ]
+  }
+ },
+ "gastro": {
+  "n": "Lokale und Bühnen",
+  "secs": [
+   "gastro",
+   "kultur"
+  ],
+  "leute": "Kellner, Köche und Musiker",
+  "kurz": "Lokalpersonal",
+  "spr": "Oberkellner Paul Senft",
+  "kund": "buerger",
+  "axis": "arbeiter",
+  "cos": [],
+  "preis": {
+   "t": "Zeche und Eintritt",
+   "n": [
+    "billig",
+    "üblich",
+    "teuer"
+   ],
+   "d": [
+    1.13,
+    1,
+    0.86
+   ],
+   "m": [
+    0.86,
+    1,
+    1.18
+   ],
+   "ruf": [
+    {
+     "buerger": 0.2,
+     "arbeiter": 0.15
+    },
+    null,
+    {
+     "buerger": -0.2,
+     "arbeiter": -0.15
+    }
+   ],
+   "h": [
+    "Jeden Abend volle Tische.",
+    "Die üblichen Preise.",
+    "Ein Bier für das Doppelte. Die Stammgäste bleiben weg."
+   ]
+  }
+ },
+ "wohnen": {
+  "n": "Wohnungen",
+  "secs": [
+   "wohnen"
+  ],
+  "leute": "die Mieter",
+  "kurz": "Mieter",
+  "spr": "Mieterrat, Sprecherin Frieda Kolbe",
+  "kund": "buerger",
+  "axis": "arbeiter",
+  "mieter": true,
+  "cos": [],
+  "preis": {
+   "t": "Mieten",
+   "n": [
+    "gesenkt",
+    "üblich",
+    "erhöht"
+   ],
+   "d": [
+    1.02,
+    1,
+    0.97
+   ],
+   "m": [
+    0.84,
+    1,
+    1.22
+   ],
+   "ruf": [
+    {
+     "arbeiter": 0.45,
+     "buerger": 0.3,
+     "elite": -0.1
+    },
+    null,
+    {
+     "arbeiter": -0.5,
+     "buerger": -0.35
+    }
+   ],
+   "h": [
+    "Wohnen in Vespera ist billig. Den Familien bleibt Geld für Kohle und Brot.",
+    "Die Mieten, die seit der Gründung gelten.",
+    "Die Miete frisst den halben Lohn. Die Häuser gehören Alexander, also zahlt man."
+   ]
+  }
+ }
+}

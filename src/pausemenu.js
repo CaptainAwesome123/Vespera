@@ -9,6 +9,7 @@ import { ATMO, cycleWeather } from './atmosphere.js';
 import { VIEWS, goView, toast } from './boat.js';
 import { PM } from './player-model.js';
 import { composer } from './bloom.js';
+import { spielstandZeilen } from './spielstand.js';   // Neuaufbau Schritt 5
 import { STUFE, STUFE_NAME, MERKMALE, an, herkunft, merkmalSetzen, merkmaleZuruecksetzen } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
@@ -105,6 +106,7 @@ function basis() {
     { k: ['E'], id: 'platz', t: 'Platz nehmen', d: 'Im Salon, Speisesalon und auf dem Achterdeck; der Steward bringt die Bestellung' },
   ], { titel: 'Aurora Imperial', vorne: true });
   addTasten('reisen', views(), { titel: 'Aussichtspunkte' });
+  addTasten('spielstaende', spielstandZeilen(toast), { titel: 'Spielstände', nach: 'reisen' });   // Neuaufbau Schritt 5
   addTasten('einstellungen', [
     { k: ['M'], t: 'Ton', d: 'Musik, Stadt, Wetter, Schritte (bleibt gespeichert)', an: () => onOff(SND.on), act: () => { toggleSound(); } },
     { k: ['O'], t: 'Stimmen', d: 'Randolf, Personal und Leute sprechen hörbar (in Edge am natürlichsten)', an: () => VOICE.ok ? onOff(VOICE.on) : 'fehlt', act: () => { toggleVoices(); } },
