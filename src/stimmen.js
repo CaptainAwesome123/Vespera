@@ -35,6 +35,7 @@ import { BOAT } from './boat.js';
 import { ATMO } from './atmosphere.js';
 import { playing, paused } from './input.js';
 import { speak, estimate, VOICE } from './voice.js';
+import { system } from './systeme.js';   // Neuaufbau Schritt 2
 
 const add = (L, ...s) => { for (const x of s) if (!L.includes(x)) L.push(x); };
 const pick = L => L[Math.floor(Math.random() * L.length)];
@@ -276,6 +277,6 @@ export function stimmenTick(force) {
     lifted(); getUps(); dialogs(); driveBy(spd); standStill(spd); household();
   } catch (e) { if (!ST.err) { ST.err = true; console.warn('Stimmen:', e); } }
 }
-setInterval(() => stimmenTick(false), 250);
+system('stimmen', () => stimmenTick(false), { prio: 905, takt: 4 });   // Neuaufbau Schritt 2: vorher setInterval 250 ms
 export const STIMMEN = ST;
 if (typeof window !== 'undefined') window.vesperaStimmen = { ST, VOICE, AWE };

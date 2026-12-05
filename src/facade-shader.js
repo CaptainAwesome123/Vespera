@@ -1,5 +1,6 @@
 import { T, U, FOG_GLSL, SCHNEE, REGENGLAS, NAH, GLASSPIEGEL } from './core.js';
 import { addCollider } from './people-skeleton.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    FASSADEN-SHADER: Fenster, Goldbänder, Ladenzeilen, Flutlicht
@@ -9,9 +10,9 @@ import { addCollider } from './people-skeleton.js';
 // V96: Fenster mit Innenleben. Leute gehen in den Zimmern auf und ab, stehen zu zweit, werfen Schatten auf Jalousien,
 // Kaminfeuer flackert, hohe Bogenfenster zeigen Säle mit Kronleuchter und Tanzpaaren; auch aus mittlerer Entfernung
 // sieht man Lampe, Möbelzone und Umrisse statt einer flachen Lichtfläche. ?innen=aus = Stand V95.
-const INNEN = new URLSearchParams(location.search).get('innen') !== 'aus';
+const INNEN = an('innen');
 // V117: Umgebungsverdeckung am Wandfuß und an der Dachbrüstung (?verdeckung=aus)
-const VERDECKUNG = new URLSearchParams(location.search).get('verdeckung') !== 'aus';
+const VERDECKUNG = an('verdeckung');
 export const facadeVS = `
 attribute vec3 aTint; attribute vec4 aParams; attribute vec3 aRib; attribute float aFlag;
 varying vec3 vWorld; varying vec4 vEdge; varying vec3 vN; varying vec3 vLN; varying vec3 vT; varying vec3 vTint; varying vec4 vParams; varying vec3 vRib; varying vec3 vLocal; varying vec3 vScale; varying float vFogDepth;

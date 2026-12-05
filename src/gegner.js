@@ -46,6 +46,7 @@ import { WATER_Y } from './dance.js';
 import { SND, sndBurst, sndTone, sndClip } from './audio.js';
 import { UNTER } from './unter-hook.js';   // V61: Verstecke unter der Stadt
 import { sayAt } from './sprechblase.js';   // V125
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 export const GEGNER = { list: [], ev: null, nextT: 75, on: true, cycle: 0, proj: [], fires: [], arrests: [], bombs: [], scorch: [], hud: null, sayT: 0, hitT: 0, heroSeen: null,
   stats: { gefasst: 0, entkommen: 0, entschaerft: 0, explodiert: 0, ereignisse: 0 },
@@ -106,7 +107,7 @@ export function gegFire(was, pd, x, z, extra) {
 /* ---------- Figuren: werden in buildPedestrians vor dem Crowd-Aufbau angelegt ---------- */
 export function gegnerPeds() {
   const DARK = [COATS[0], COATS[1], COATS[3], [0.07, 0.06, 0.06], [0.12, 0.1, 0.09]];
-  try { if (new URLSearchParams(location.search).get('gegner') === 'aus') GEGNER.on = false; } catch (e) { /* kein location */ }
+  if (!an('gegner')) GEGNER.on = false;
   const F = MOBILE ? 0.5 : 1, out = [];
   const mk = (role, kind, col) => {
     const pd = { st: GST, v: 0, sc: 0.95 + Math.random() * 0.1, kind, att: role === 'polizei' ? 'dienst' : 'feind', busy: true,

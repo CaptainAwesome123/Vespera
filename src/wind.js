@@ -9,6 +9,7 @@ import { paused } from './input.js';
 import { tearInst } from './tear.js';
 import { audioCtx, audioBus } from './audio.js';
 import { chimneys } from './facade-shader.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    V16 · WIND: eine Wetterlage für alles. Richtung wandert langsam, Böen ziehen
@@ -158,7 +159,7 @@ export function buildFlags() {
   if (WEHEN) buildChimneySmoke();
 }
 // V121: Markisen, Vorhänge und Schornsteinrauch folgen dem Wind (?wehen=aus)
-export const WEHEN = new URLSearchParams(location.search).get('wehen') !== 'aus';
+export const WEHEN = an('wehen');
 // Rauch aus den Schornsteinen der Häuser: steigt erst, dann legt ihn der Wind um (bei Sturm fast waagerecht), in Böen zerfasert er.
 // Ein Punktnetz für alle Schornsteine, Bewegung ganz im Shader (wie der Fabrikrauch in shops.js).
 function buildChimneySmoke() {

@@ -2,6 +2,7 @@ import { shared, mulberry32, canvasTex, T, R, scene, U, LOW, bakeGroup, camera }
 import { stdMat, MAT } from './people-skeleton.js';
 import { texSet } from './serpentine.js';
 import { makeGlowPoints } from './ragdoll.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    LUFTSCHIFFE
@@ -183,7 +184,7 @@ export function buildAirship(L, R0, adIndex, beam, opts = {}) {
 }
 
 // V103: Luftschiffe und Himmel: Lichterketten, Warnleuchte, Rauchfahnen hinter den Motoren, Sternschnuppen. ?himmel=aus = Stand V102.
-export const HIMMEL = new URLSearchParams(location.search).get('himmel') !== 'aus';
+export const HIMMEL = an('himmel');
 const TRAIL_IDX = [];
 let TRAIL_M = null;
 function trailMat() {

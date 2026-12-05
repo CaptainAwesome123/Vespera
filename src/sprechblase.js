@@ -14,8 +14,9 @@
    Kein Import außer core.js.
    ===================================================================== */
 import { $, camera, T } from './core.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const SB = { on: new URLSearchParams(location.search).get('sprechblasen') !== 'aus', near: null, me: null, hint: null, hold: false, el: null, cur: null, mine: null };
+export const SB = { on: an('sprechblasen'), near: null, me: null, hint: null, hold: false, el: null, cur: null, mine: null };
 const V = new T.Vector3(), D = new T.Vector3();
 const ME = /^(Alexander|Du)$/;
 

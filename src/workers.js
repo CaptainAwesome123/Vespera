@@ -11,6 +11,7 @@ import { WORKWEAR, SHIRTS, COATS, STREET } from './serpentine.js';
 import { addLight } from './performance.js';
 import { VENUE_PEDS, signBoard } from './venues.js';
 import { tearWrap } from './tear.js';
+import { hatParam } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    V46 · ARBEITERVIERTEL: Leben in den Backsteinvierteln am Rand des Kraters
@@ -378,7 +379,7 @@ function buildAlleyParts(A, K) {
   }
 }
 export function setupWorkerLayer() {
-  if (new URLSearchParams(location.search).has('noarbeiter')) return;   // Fehlersuche
+  if (hatParam('noarbeiter')) return;   // Fehlersuche
   registerLayer({
     name: 'arbeiter', size: WORK_CELL, radius: cam => WORK_RADIUS + Math.max(0, cam.position.y) * 0.6,
     build(cx, cz) { return buildWorkerCell(cx, cz); },

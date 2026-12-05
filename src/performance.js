@@ -42,6 +42,8 @@ import { updatePowers, powersCamera } from './powers.js';
 import { KRAEFTE, updateKraefte } from './kraefte.js';
 import { updateEnergy } from './energy.js';
 import { updateAwe } from './awe.js';
+import { system, runSystems, systemKosten, systemMessung, SYS } from './systeme.js';
+import { STUFE, STUFE_NAME } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    LEISTUNG: Lichter-Pool, Sichtweiten für Details, adaptive Auflösung
@@ -219,7 +221,7 @@ export function adaptResolution(raw, now) {
 // V57: Leistungsanzeige (Taste P oder ?leistung): Bilder pro Sekunde, Bildzeit, Auflösung, Zeichenaufrufe und Dreiecke je Durchgang
 // (Bild, Spiegelbild, Mondschatten). So lassen sich Messwerte vom eigenen PC als Bildschirmfoto schicken.
 export const PERF = { on: new URLSearchParams(location.search).has('leistung'), el: null, t: 0, n: 0, acc: 0, worst: 0, refl: [0, 0], shad: [0, 0], main: [0, 0], wrapped: false };
-export function togglePerf() { PERF.on = !PERF.on; if (!PERF.on && PERF.el) { PERF.el.style.display = 'none'; renderer.info.autoReset = true; } return PERF.on; }
+export function togglePerf() { PERF.on = !PERF.on; systemMessung(PERF.on); if (!PERF.on && PERF.el) { PERF.el.style.display = 'none'; renderer.info.autoReset = true; } return PERF.on; }
 function perfSetup() {
   if (!PERF.el) {
     const e = PERF.el = document.createElement('div');
@@ -236,17 +238,19 @@ function perfSetup() {
 const fmtK = v => v >= 1e6 ? (v / 1e6).toFixed(1) + ' Mio.' : Math.round(v / 1000) + ' k';
 function perfFrame(raw) {
   if (!PERF.on) return;
-  if (!PERF.el || PERF.el.style.display !== 'block') perfSetup();
+  if (!PERF.el || PERF.el.style.display !== 'block') { perfSetup(); if (!SYS.mess) systemMessung(true); }
   PERF.n++; PERF.acc += raw; PERF.worst = Math.max(PERF.worst, raw);
   if ((PERF.t += raw) < 0.5) return;
   const f = PERF.n, I = renderer.info, mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '?';
   const loaded = layers.reduce((s, L) => s + L.chunks.size, 0);
   PERF.el.textContent = `${Math.round(f / PERF.t)} Bilder/s · ${(PERF.acc / f * 1000).toFixed(1)} ms (schlechtestes ${(PERF.worst * 1000).toFixed(0)} ms)\n`
-    + `Auflösung ${PR_LEVELS[prIdx].toFixed(2)} · Qualität ${LOW ? 'niedrig' : 'hoch'} · Spiegelbild ${REFL.off ? 'aus' : REFL.half ? 'halb' : 'voll'}\n`
+    + `Auflösung ${PR_LEVELS[prIdx].toFixed(2)} · Qualität ${STUFE_NAME[STUFE]} · Spiegelbild ${REFL.off ? 'aus' : REFL.half ? 'halb' : 'voll'}\n`
     + `Bild:       ${Math.round(PERF.main[0] / f)} Aufrufe · ${fmtK(PERF.main[1] / f)} Dreiecke\n`
     + `Spiegelung: ${Math.round(PERF.refl[0] / f)} Aufrufe · ${fmtK(PERF.refl[1] / f)} Dreiecke\n`
     + `Schatten:   ${Math.round(PERF.shad[0] / f)} Aufrufe · ${fmtK(PERF.shad[1] / f)} Dreiecke\n`
-    + `Programme ${I.programs.length} · Geometrien ${I.memory.geometries} · Texturen ${I.memory.textures} · Zellen ${loaded} · JS ${mem}`;
+    + `Programme ${I.programs.length} · Geometrien ${I.memory.geometries} · Texturen ${I.memory.textures} · Zellen ${loaded} · JS ${mem}\n`
+    + `Spiel-JS ${shared.spielMs.toFixed(1)} ms · teuerste Systeme: ` + systemKosten(5).map(k => `${k.name} ${k.ms.toFixed(1)}`).join(' · ');   // Neuaufbau Schritt 2
+  systemMessung(true);   // Neuaufbau Schritt 2: Systemzeiten je Anzeige neu
   PERF.t = PERF.n = PERF.acc = PERF.worst = 0; PERF.refl[0] = PERF.refl[1] = PERF.shad[0] = PERF.shad[1] = PERF.main[0] = PERF.main[1] = 0;
 }
 
@@ -289,14 +293,11 @@ function moodFor(n) {
   if (/Berge|Villa|Viadukt|Tunnel|Observatorium/.test(n)) return [0.93, 0.99, 1.08, 0.95];     // Eisblau
   return [1, 1, 1, 1];
 }
-export function frame(now) {
-  const fT0 = performance.now();   // Neuaufbau Schritt 1: Spiel-JavaScript je Bild messen (ohne Zeichnen)
-  const raw = (now - shared.last) / 1000, rdt = Math.min(0.05, raw); shared.last = now;
-  // V60: Zeitlupe (Taste Z): die Welt läuft mit dt, Alexander selbst (Bewegung, Kräfte, Kamera) mit der echten Zeit rdt
-  const dt = rdt * KRAEFTE.timeK; elapsed += dt;
-  adaptResolution(raw, now);
-  const t = elapsed;
-  U.uTime.value = t;
+/* ---------- Neuaufbau Schritt 2: das Bild als geordnete Systeme (systeme.js) ----------
+   Reihenfolge und Inhalt wie vorher in frame(); jede Gruppe ist ein System mit eigener Zeitmessung (Taste P).
+   Andere Module melden sich mit system(name, fn, { prio, takt }) dazwischen an. */
+// 100 Wind, Wellen, Hafenwasser, Sichtweite
+function sysWelt(dt) {
   updateWind(dt);
   updateWaves(dt);
   if (harborWater) harborWater.position.set(Math.round(camera.position.x / 4) * 4, WATER_Y, Math.round(camera.position.z / 4) * 4);
@@ -305,6 +306,9 @@ export function frame(now) {
     const k = Math.max(ss(60, 260, cp.y), ss(800, 1400, Math.hypot(cp.x, cp.z)));
     scene.fog.density = U.uFogDensity.value = FOG_DENSITY * (0.85 - 0.56 * k) * ATMO.fogMul;   // V25: Wetter und Innenräume
   }
+}
+// 200 Bahn, Alexander, Fahrzeuge, lose Dinge, Boot
+function sysBewegung(dt, rdt, t) {
   updatePort(dt, t);
   if (BAHN.update) BAHN.update(dt);   // V63: Bahnen vor dem Mitnehmen bewegen (kein Nachziehen der Kamera im Wagen)
   if (playing) carryPlayer();
@@ -315,6 +319,9 @@ export function frame(now) {
   if (playing) carSceneObstacles();   // V74: aus- und einparkende Wagen
   if (playing) { updateSpawns(); updateLoose(dt); }   // V26: lose Dinge
   if (playing && !paused) updateBoat(dt);
+}
+// 300 Kamera je nach Lage
+function sysKamera(dt, rdt, t) {
   if (playing && DRIVE.on) driveCamera(rdt);
   else if (playing && BOAT.on) boatCamera();
   else if (playing && IMP.st === 'helm' && HELM.cam === 'aussen') impHelmCamera(dt);   // V58: Außenansicht des Schiffs vom Steuer aus
@@ -328,10 +335,16 @@ export function frame(now) {
     camera.position.set(Math.sin(a) * 430, 150 + Math.sin(t * 0.07) * 30, Math.cos(a) * 430);
     camera.lookAt(0, 210, 0);
   }
+}
+// 400 Alexanders Figur, Kamera an die Shader
+function sysSpielermodell(dt, rdt) {
   updatePlayerModel(rdt, playing && !DRIVE.on && !BOAT.on && !DINE.seat && !BAHN.sit);
   if (playing && BAHN.sit) BAHN.seatModel(rdt);   // V63: im Wagen sitzend
   if (playing && !paused) powersCamera(rdt);
   U.uCam.value.copy(camera.position);
+}
+// 500 Wetter, Autos, Licht, Nebel, Spiegel
+function sysAtmosphaere(dt, rdt) {
   updateAtmosphere(dt);   // V25: Wetter, Mond, Nebel, Mondschatten
   updateNearPlane(rdt);
   updateCars(dt);
@@ -340,6 +353,9 @@ export function frame(now) {
   updateSchwaden(dt);   // V93: Nebelschwaden in den Straßen
   updateRaumspiegel(rdt, playing);   // V95: Marmor und Gold spiegeln den echten Raum
   updateTrucks(dt);
+}
+// 600 Innenräume: Belmont, Penthouse, Kristall, Villa
+function sysInnen(dt, rdt, t) {
   const inside = playing && (inBelmont(player.p.x, player.p.z, player.p.y) || inVillaHouse(player.p) || inImperial(player.p) || inPenthouse(player.p) || (UNTER.test && UNTER.test(player.p))) ? 1 : 0;   // V61: auch in den Verstecken unter der Stadt   // V28: auch in der Villa kein Regen, kein Bodennebel; V33: Luftschiff und Penthouse
   U.uInside.value += (inside - U.uInside.value) * Math.min(1, dt * 4);
   // V34: aus Lobby und Ballsaal sieht man nur durchs Portal hinaus: Figuren, Bäume und Autos draußen nur bis 180 m (vorher die halbe Stadt, 12 Mio. Dreiecke)
@@ -359,6 +375,9 @@ export function frame(now) {
   if (VILLA.small) { const v = villaD < (MOBILE ? 450 : 650); if (VILLA.small.length && VILLA.small[0].visible !== v) for (const m of VILLA.small) m.visible = v; }   // V114: Rosen, Polster, Eisen
   if (VILLA.crowd) VILLA.crowd.show(nearVilla);
   if (nearVilla) updateVilla(t); else updateVillaZones(false);
+}
+// 700 Lichter, Details, Zellen, Sichtprüfung, Fernstufen
+function sysStreaming(dt, rdt) {
   updateLights(dt);
   updateDetails(dt);
   updateChunks(rdt);
@@ -367,6 +386,9 @@ export function frame(now) {
   updateChunkView();   // V77: Zellen außerhalb des Blickfelds
   updateParked(dt);
   updateLampLod(dt); updateTreeLod(dt);
+}
+// 800 Ton, Leute, Schiffe, Lokale, Läden, Szenen
+function sysLeben(dt, rdt, t) {
   updateInteract();
   updateAudio(dt);
   updatePedestrians(dt, t);
@@ -378,6 +400,9 @@ export function frame(now) {
   updateShops(dt);
   updateCarScenes(dt); updateCarReturns(dt);
   updateBeamSpots();   // V38: Lichtfleck des Luftschiff-Scheinwerfers
+}
+// 850 Regen auf der Kamera, Kino-Look, Leuchteffekt
+function sysBildlook(dt, rdt) {
   // V38: im Dunst und bei Niederschlag leuchten die Lichter weicher und weiter (Nachleuchten etwas stärker, Schwelle tiefer)
   // V98: im Flug durch Regen sammeln sich Tropfen auf der Kamera; sie bleiben nach dem Regen noch eine Weile und trocknen dann ab
   if (REGENGLAS) { const lt = player.fly && U.uInside.value < 0.5 && !ATMO.inside ? Math.min(1, U.uRain.value * 1.3) : 0, lv = U.uLens.value; U.uLens.value = lv + (lt - lv) * Math.min(1, rdt * (lt > lv ? 0.5 : 0.18)); if (U.uLens.value < 0.004) U.uLens.value = 0; }
@@ -387,7 +412,9 @@ export function frame(now) {
     const talk = document.body.classList.contains('nfTalk') ? 1 : 0; U.uDof.value += (talk - U.uDof.value) * Math.min(1, rdt * 2.5); if (U.uDof.value < 0.01) U.uDof.value = 0;
   }
   if (bloomPass) { const mist = Math.min(U.uMist.value, 2.3), wet = U.uRain.value + U.uSnow.value; bloomPass.strength = 0.66 + 0.1 * mist + 0.12 * wet; bloomPass.threshold = 0.72 - 0.06 * mist * 0.5; }
-
+}
+// 950 Anzeigen oben, Viertel, Hinweise
+function sysHud(dt, rdt) {
   if (playing) {
     hudTimer -= rdt;
     if (hudTimer <= 0) {
@@ -412,7 +439,26 @@ export function frame(now) {
   }
   if (shared.toastTimer > 0 && (shared.toastTimer -= rdt) <= 0) $('toast').style.opacity = 0;
   if (shared.sayTimer > 0 && (shared.sayTimer -= rdt) <= 0) $('say').style.opacity = 0;
-
+}
+system('welt', sysWelt, { prio: 100 });
+system('bewegung', sysBewegung, { prio: 200 });
+system('kamera', sysKamera, { prio: 300 });
+system('spielermodell', sysSpielermodell, { prio: 400 });
+system('atmosphaere', sysAtmosphaere, { prio: 500 });
+system('innenraeume', sysInnen, { prio: 600 });
+system('streaming', sysStreaming, { prio: 700 });
+system('leben', sysLeben, { prio: 800 });
+system('bildlook', sysBildlook, { prio: 850 });
+system('hud', sysHud, { prio: 950 });
+export function frame(now) {
+  const fT0 = performance.now();   // Neuaufbau Schritt 1: Spiel-JavaScript je Bild messen (ohne Zeichnen)
+  const raw = (now - shared.last) / 1000, rdt = Math.min(0.05, raw); shared.last = now;
+  // V60: Zeitlupe (Taste Z): die Welt läuft mit dt, Alexander selbst (Bewegung, Kräfte, Kamera) mit der echten Zeit rdt
+  const dt = rdt * KRAEFTE.timeK; elapsed += dt;
+  adaptResolution(raw, now);
+  const t = elapsed;
+  U.uTime.value = t;
+  runSystems(dt, rdt, t, Math.max(0, raw));
   shared.spielMs = performance.now() - fT0;
   const PI = PERF.on ? renderer.info : null;
   // Die Schattenkarte entsteht im ersten Zeichnen des Bildes (oft im Spiegelbild); ihre Aufrufe zählen nur unter Schatten

@@ -16,8 +16,9 @@ import { inVillaHouse } from './villa.js';
 import { PM } from './player-model.js';
 import { player } from './player.js';
 import { RL } from './raumlicht.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const RSP = { on: new URLSearchParams(location.search).get('raumspiegel') !== 'aus', probes: new Map(), mats: new Map(), cur: null, wait: 0, key: null };
+export const RSP = { on: an('raumspiegel'), probes: new Map(), mats: new Map(), cur: null, wait: 0, key: null };
 
 const REGIONS = [
   { id: 'pent', test: p => inPenthouse(p) },

@@ -17,10 +17,11 @@
    Kein Import außer core.js, damit die Modulreihenfolge frei bleibt.
    ===================================================================== */
 import { T, mulberry32 } from './core.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 export const RL = { on: false, sh: [], li: [], ke: [], stats: { quads: 0, meshes: 0, kegel: 0 } };
 // V118: Lichtkegel unter Kronleuchtern (?lichtkegel=aus)
-const KEGEL = new URLSearchParams(location.search).get('lichtkegel') !== 'aus';
+const KEGEL = an('lichtkegel');
 
 // ---------- Bildatlas 256 x 256 in vier Feldern ----------
 // 0 oben links: weiches Rechteck (Möbel), 1 oben rechts: Verlauf (Kanten, unten 1 -> oben 0),

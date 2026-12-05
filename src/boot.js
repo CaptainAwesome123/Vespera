@@ -96,6 +96,8 @@ import { LOOSE } from './physics.js';
 import { POWERS } from './powers.js';
 import { composer } from './bloom.js';
 import { SND } from './audio.js';
+import { SYS, systemKosten, systemMessung } from './systeme.js';   // Neuaufbau Schritt 2
+import { STUFE, MERKMALE, an } from './einstellungen.js';
 
 export async function start(data) {
   if (data && data.p) { player.p.set(...data.p); player.yaw = data.yaw; player.pitch = data.pitch; player.fly = data.fly; }
@@ -186,7 +188,7 @@ renderer.domElement.addEventListener('webglcontextlost', e => {
   $('enter').disabled = true; $('overlay').hidden = false;
 }, false);
 // Handgriff für Werkzeuge und Tests (Konsole: vespera.player.p, vespera.renderer.info, vespera.chunkStats ...)
-window.vespera = { clutter: CLUT, loose: LOOSE, mocap: MOCAP, renderer, scene, camera, player, shared, layers, chunkStats, assetStats, manifest, people: MHP, street: STREET, props, playerModel: PM, powers: POWERS, cars: { model: CARM, parked, traffic: TRF, enter: driveEnter, exit: driveExit, drive: DRIVE }, sound: SND };
+window.vespera = { systeme: { SYS, kosten: systemKosten, messung: systemMessung }, einstellungen: { STUFE, MERKMALE, an }, clutter: CLUT, loose: LOOSE, mocap: MOCAP, renderer, scene, camera, player, shared, layers, chunkStats, assetStats, manifest, people: MHP, street: STREET, props, playerModel: PM, powers: POWERS, cars: { model: CARM, parked, traffic: TRF, enter: driveEnter, exit: driveExit, drive: DRIVE }, sound: SND };
 window.claude?.hot?.snapshot?.(() => ({ p: player.p.toArray(), yaw: player.yaw, pitch: player.pitch, fly: player.fly }));
 
 export const fontsReady = (document.fonts && document.fonts.load)

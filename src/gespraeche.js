@@ -34,8 +34,9 @@ import { AT } from './alltag.js';
 import { STR } from './strasse.js';
 import { DRIVE } from './eating.js';
 import { playing, paused } from './input.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const GESPRAECHE = typeof location === 'undefined' || new URLSearchParams(location.search).get('gespraeche') !== 'aus';
+export const GESPRAECHE = an('gespraeche');
 export const GS = { ready: false, on: [], tickT: 0.13, clock: 0, recent: [], n: 0, lines: 0, hush: 0, log: [], extra: [] };   // V113: extra = weitere Themen (plaudern.js)
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const MAX = MOBILE ? 1 : 2;

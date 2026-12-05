@@ -53,6 +53,8 @@ const SPOTS = [
     // Neuaufbau Schritt 1: spielMs = Spiel-JavaScript je Bild vor dem Zeichnen (shared.spielMs aus frame()),
     // verlässlicher als die Bildzeit, weil swiftshader das Zeichnen in einem anderen Prozess erledigt
     const N = BILDER;
+    // Neuaufbau Schritt 2: Kosten je System mitmessen, wenn es das Register gibt
+    let SM = null; try { SM = V.systeme; if (SM) SM.messung(true); } catch (e) { SM = null; }
     (function tick(t) {
       if (n === 0) { r.info.reset(); t0 = t; }
       else { calls = Math.max(calls, r.info.render.calls); tris = Math.max(tris, r.info.render.triangles); r.info.reset();
@@ -63,6 +65,7 @@ const SPOTS = [
       res({ calls, triangles: tris, geometries: r.info.memory.geometries, textures: r.info.memory.textures, programs: r.info.programs.length,
         heapMB: m ? Math.round(m.usedJSHeapSize / 1048576) : null, frameMsAvg: Math.round((t - t0) / (n - 1)),
         spielMs: +(spiel / (n - 1)).toFixed(1), spielMsMax: +spielMax.toFixed(1), sceneObjects: vis,
+        systeme: SM ? (() => { const k = SM.kosten(6); SM.messung(false); return k; })() : undefined,
         chunks: V.chunkStats ? { ...V.chunkStats } : undefined, assets: V.assetStats ? { ...V.assetStats } : undefined, pixelRatio: r.getPixelRatio() });
     })(performance.now());   // vorher (0): die erste Bildzeit lief ab Seitenstart
   }), BILDER);

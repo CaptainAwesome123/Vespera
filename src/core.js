@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { setupReverseZ, REVZ } from './depth.js';
+import { an, STUFE } from './einstellungen.js';   // Neuaufbau Schritt 2
 export { REVZ };
 
 /* =====================================================================
@@ -64,11 +65,9 @@ export const MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (
    effekte weg oder verkleinert sie (echte Spiegelung im nassen Pflaster, Mondschatten, Niederschlagsmenge, Nebelschichten,
    Scheinwerferkegel, Startauflösung). Festgelegt beim Laden (?qualitaet=niedrig|hoch oder gespeicherte Wahl, Taste K wechselt
    und lädt neu), denn die meisten Dinge entstehen beim Aufbau. */
-export const QUALITY = (() => {
-  const q = new URLSearchParams(location.search).get('qualitaet'); let s = null;
-  try { s = localStorage.getItem('vespera.qualitaet'); } catch {}
-  const v = q || s; return v === 'niedrig' || v === 'hoch' ? v : MOBILE ? 'niedrig' : 'hoch';
-})();
+// Neuaufbau Schritt 2: die Stufe kommt aus einstellungen.js (niedrig, mittel, hoch). 'mittel' baut wie 'hoch' und lässt
+// nur einzelne teure Merkmale weg (MERKMALE dort); QUALITY bleibt für den Aufbau 'hoch' oder 'niedrig'.
+export const QUALITY = STUFE === 'niedrig' ? 'niedrig' : 'hoch';
 export const LOW = QUALITY === 'niedrig';
 // V29: Kantenglättung macht der Composer in seinem eigenen Ziel (4x MSAA). Auf der Leinwand landet nur noch ein bildfüllendes
 // Rechteck, dort wäre Antialiasing ein zweiter, unsichtbarer Mehrfach-Puffer in voller Größe. Nur die Testbühne (?lab) zeichnet direkt.
@@ -230,13 +229,13 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 // V100: Fassaden aus der Nähe: Steinkorn, ausgebrochene Kanten, Reif in den Fugen, Salzränder und Abrieb am Sockel, gravierte Goldbänder. ?nah=aus = Stand V99.
 // V101: Glas-Spiegelung an Türmen: Fensterglas spiegelt Polarlicht, Sterne, Mond und die erleuchtete Stadt. ?glasspiegel=aus = Stand V100.
 // V104: Stoffe: Samt mit hellem Flor, Seide mit wanderndem Glanzband, Leder mit Poren und abgegriffenem Glanz, Pelz mit Unterwolle und Grannen. ?stoffe=aus = Stand V103.
-export const STOFFE = new URLSearchParams(location.search).get('stoffe') !== 'aus';
-export const HAUT = new URLSearchParams(location.search).get('haut') !== 'aus';   // V119: Hautrand, Augenglanz, weicheres Hautlicht
-export const GLASSPIEGEL = new URLSearchParams(location.search).get('glasspiegel') !== 'aus';
-export const NAH = new URLSearchParams(location.search).get('nah') !== 'aus';
-export const KINO = new URLSearchParams(location.search).get('kino') !== 'aus';
-export const REGENGLAS = new URLSearchParams(location.search).get('regenglas') !== 'aus';
-export const SCHNEE = new URLSearchParams(location.search).get('schnee') !== 'aus';
+export const STOFFE = an('stoffe');
+export const HAUT = an('haut');   // V119: Hautrand, Augenglanz, weicheres Hautlicht
+export const GLASSPIEGEL = an('glasspiegel');
+export const NAH = an('nah');
+export const KINO = an('kino');
+export const REGENGLAS = an('regenglas');
+export const SCHNEE = an('schnee');
 export const snowyNeu = (mat, k, still, minY) => SCHNEE ? snowy(mat, k, still, minY) : mat;
 // minY (V97): unterhalb dieser Höhe kein Schnee (Teppiche und Stufen vor den Portalen werden freigekehrt)
 export function snowy(mat, k = 1, still = true, minY = -1e4) {

@@ -60,62 +60,62 @@
   }
  },
  "handy": {
-  "festgelegt": "2026-12-04",
-  "readyMs": 25065,
+  "festgelegt": "2026-12-05",
+  "readyMs": 25803,
   "orte": {
    "menue": {
-    "calls": 367,
-    "triangles": 3130549,
-    "geometries": 342,
-    "textures": 81,
+    "calls": 380,
+    "triangles": 3136259,
+    "geometries": 362,
+    "textures": 85,
     "programs": 173,
-    "heapMB": 456,
-    "spielMs": 12.9
+    "heapMB": 447,
+    "spielMs": 19.3
    },
    "belmont-platz": {
-    "calls": 410,
-    "triangles": 3157022,
-    "geometries": 498,
-    "textures": 120,
+    "calls": 430,
+    "triangles": 3169785,
+    "geometries": 530,
+    "textures": 127,
     "programs": 184,
-    "heapMB": 480,
-    "spielMs": 10.6
+    "heapMB": 457,
+    "spielMs": 12.5
    },
    "ladenstrasse": {
     "calls": 246,
-    "triangles": 2485161,
-    "geometries": 493,
-    "textures": 121,
-    "programs": 184,
-    "heapMB": 486,
-    "spielMs": 32.5
-   },
-   "hafen": {
-    "calls": 315,
-    "triangles": 2335600,
-    "geometries": 493,
-    "textures": 124,
-    "programs": 184,
-    "heapMB": 513,
-    "spielMs": 15.8
-   },
-   "flug": {
-    "calls": 266,
-    "triangles": 2236787,
+    "triangles": 2475556,
     "geometries": 521,
-    "textures": 127,
+    "textures": 128,
     "programs": 184,
     "heapMB": 502,
-    "spielMs": 4.8
+    "spielMs": 45.4
+   },
+   "hafen": {
+    "calls": 341,
+    "triangles": 2376736,
+    "geometries": 542,
+    "textures": 149,
+    "programs": 184,
+    "heapMB": 491,
+    "spielMs": 25.7
+   },
+   "flug": {
+    "calls": 264,
+    "triangles": 2201565,
+    "geometries": 569,
+    "textures": 152,
+    "programs": 184,
+    "heapMB": 451,
+    "spielMs": 20.7
    },
    "arbeiterplatz": {
-    "calls": 429,
-    "triangles": 2761164,
-    "geometries": 664,
-    "textures": 132,
+    "calls": 401,
+    "triangles": 2735523,
+    "geometries": 698,
+    "textures": 156,
     "programs": 185,
-    "heapMB": 479,
-    "spielMs": 22.8
+    "heapMB": 481,
+    "spielMs": 30.6
    }
   }
  }

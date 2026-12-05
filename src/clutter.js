@@ -30,6 +30,7 @@ import { BAHN } from './bahn-hook.js';
 import { scene } from './core.js';
 import { invalidateLayer } from './chunks.js';
 import { planKram116 } from './kram116.js';
+import { hatParam } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 export const CLUT = { items: [], grid: new Map(), cell: 8, on: true, stats: { items: 0, kinds: 0, near: 0, houses: {} }, houses: [], relay: new Set() };
 export const CLUT_CELL = 200, CLUT_CELL_N = 100;   // V116: kleine Dinge in einer eigenen, nahen Schicht (100-m-Zellen)
@@ -51,7 +52,7 @@ export function clutterNear(x, z, r) {
 
 /* ---------- Planen ---------- */
 export function planClutter() {
-  if (new URLSearchParams(location.search).has('nokram')) { CLUT.on = false; return; }
+  if (hatParam('nokram')) { CLUT.on = false; return; }
   const K = KINDS_OF(), rr = mulberry32(5353), dens = MOBILE ? 0.45 : 1;
   // belegte Plätze: Laternen, Stadtmobiliar, Eingänge, Terrassen (1,5-m-Felder)
   const occ = new Set(), ok = (x, z, r) => { for (let ix = Math.floor((x - r) / 1.5); ix <= Math.floor((x + r) / 1.5); ix++) for (let iz = Math.floor((z - r) / 1.5); iz <= Math.floor((z + r) / 1.5); iz++) if (occ.has(ix + ',' + iz)) return false; return true; };

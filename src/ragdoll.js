@@ -9,6 +9,7 @@ import { endMeet, _cc, peds, setAct, pedCrowd, loopPos, pedSocial, STAY, loopRou
 import { BODIES, groundAt } from './driving.js';
 import { nearBoxes } from './people-skeleton.js';
 import { sayAt } from './sprechblase.js';   // V125
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    V17 · RAGDOLL: wer vom Wagen erfasst wird, fliegt als Gliederpuppe.
@@ -17,7 +18,7 @@ import { sayAt } from './sprechblase.js';   // V125
    seinen zwei Punkten. Danach steht die Figur auf, schimpft und geht weiter.
    ===================================================================== */
 // V120: Figuren-Physik: leichte Stöße lassen stolpern statt fallen, wer fällt, fängt sich mit den Händen ab und steht über das Knie auf (?figurphysik=aus)
-export const FIGPHYS = new URLSearchParams(location.search).get('figurphysik') !== 'aus';
+export const FIGPHYS = an('figurphysik');
 export const RAG = { pool: [], max: MOBILE ? 3 : 6, sub: {}, live: [], onDown: [] };   // V109: onDown = jemand wurde umgerannt (ablaeufe.js: Hilfe)
 // Gelenke im Modell (Mann / Frau), passend zur Geometrie aus personBuild
 export function ragJoints(fem) {

@@ -37,6 +37,7 @@ import { WORK } from './workers.js';
 import './harbour.js';
 import { QUAY } from './island.js';
 import { lifeSay } from './life.js';
+import { system } from './systeme.js';   // Neuaufbau Schritt 2
 
 export const KT_DAY = 240;   // Sekunden je Geschäftstag
 const KT_SAVE = 'vespera.kontor';
@@ -657,10 +658,9 @@ function ktWrapShops() {
 }
 
 /* ---------- Schleife ---------- */
-let ktLast = 0;
-function ktLoop(t) {
-  requestAnimationFrame(ktLoop);
-  const dt = Math.min(0.25, ktLast ? (t - ktLast) / 1000 : 0); ktLast = t;
+// Neuaufbau Schritt 2: läuft als System 'kontor' im Bild statt in einer eigenen Schleife
+function ktLoop(raw) {
+  const dt = Math.min(0.25, raw);
   if (!KT.ready) { if (playing && SHOPS.length !== undefined) ktInit(); return; }
   if (playing && !paused) {
     KT.s.t += dt;
@@ -695,7 +695,7 @@ if (typeof window !== 'undefined') {
     }
     if (e.code === 'KeyI' && !e.shiftKey && !e.repeat && KT.ready && playing && !paused && !DINE.menuOpen && !e.ctrlKey && !e.metaKey) { ktOpen(); e.stopImmediatePropagation(); }
   }, true);
-  requestAnimationFrame(ktLoop);
+  system('kontor', (d, rd, t, raw) => ktLoop(raw), { prio: 880 });
 }
 export const ktRenderNow = () => ktRender();
 export { ktNewDay, ktChanged, titleCase, esc, fmN, fmP, clamp };

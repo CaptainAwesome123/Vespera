@@ -15,8 +15,9 @@
    Aus mit ?texturen=aus.
    ===================================================================== */
 import { T, U } from './core.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const TEXTUREN = new URLSearchParams(location.search).get('texturen') !== 'aus';
+export const TEXTUREN = an('texturen');
 
 // Einstellungen je Werkstoff: Maßstab (m je Kachel), Risse, Schmutz, Relief, Rost, Bodenkontakt (Höhe in m), Schmutzfarbe
 const ART = {

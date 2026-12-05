@@ -12,6 +12,7 @@ import { pedCrowd, STREET } from './serpentine.js';
 import { fxEmit } from './particles.js';
 import { WIND } from './wind.js';
 import { updateFallSpray } from './landscape.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    V16 · WASSER: echte Wellen (Gerstner) statt nur gemalter Normalen. Die Wellen
@@ -122,7 +123,7 @@ export const LAND_GLSL = () => `
   float landDistG(vec2 p){ vec2 d = p - vec2(${ISL.cx.toFixed(1)}, ${ISL.cz.toFixed(1)}); float th = atan(d.x, -d.y); return min(coastRG(th) - length(d), ${ISL.quay.toFixed(1)} - p.y); }`;
 
 /* ---------- Wasser: Hafenbecken mit Wellen, Mondglitzern, Spiegelungen der Lichter; Pools und Brunnen ---------- */
-const AU_W = new URLSearchParams(location.search).get('nordlichtwasser') !== 'aus';   // V94
+const AU_W = an('nordlichtwasser');   // V94
 export const WATER_COMMON = `${FOG_GLSL}
   uniform float uAurora; uniform float uMoonLit; uniform float uRain; uniform float uMist; uniform float uAuroraT; uniform float uCloud; uniform float uInside;
   ${AU_W ? AURORA_GLSL : ''}

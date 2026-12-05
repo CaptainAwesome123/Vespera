@@ -44,6 +44,7 @@ import { PH, inPenthouse } from './penthouse.js';
 import { VR } from './villa.js';
 import { UNTER } from './unter-hook.js';
 import { addTasten } from './pausemenu.js';
+import { system } from './systeme.js';   // Neuaufbau Schritt 2
 
 const KA_KEY = 'vespera-karte';
 export const KARTE = {
@@ -980,10 +981,9 @@ function kaCancelTravel(e) {
 /* =====================================================================
    6) TAKT, TASTEN, ANSCHLUSS
    ===================================================================== */
-let kaLast = 0;
-function kaLoop(t) {
-  requestAnimationFrame(kaLoop);
-  const dt = Math.min(0.1, kaLast ? (t - kaLast) / 1000 : 0); kaLast = t;
+// Neuaufbau Schritt 2: läuft als System 'karte' im Bild statt in einer eigenen Schleife
+function kaLoop(raw) {
+  const dt = Math.min(0.1, raw);
   if (playing && !KARTE.ready) { kaEnsure(); kaPump(KARTE.open ? 1e9 : 5); }
   kaTravelStep(dt);
   if (KARTE.open) {
@@ -1024,5 +1024,5 @@ if (typeof window !== 'undefined') {
     kaOpen(); e.stopImmediatePropagation(); e.preventDefault();
   }, true);
   setTimeout(kaSetup, 30);
-  requestAnimationFrame(kaLoop);
+  system('karte', (d, rd, t, raw) => kaLoop(raw), { prio: 890 });
 }

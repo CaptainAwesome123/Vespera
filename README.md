@@ -503,6 +503,19 @@ nicht mehr, dann bleibt das Artefakt ohne die großen Dateien und nur GitHub Pag
 
 ## Prüfen und bauen
 
+**Neuaufbau Schritt 2: Systeme und Einstellungen.**
+- `src/systeme.js`: jedes Bild läuft als Liste von Systemen `system(name, fn, { prio, takt })`. `frame()` in
+  `performance.js` belegt `welt` 100, `bewegung` 200, `kamera` 300, `spielermodell` 400, `atmosphaere` 500,
+  `innenraeume` 600, `streaming` 700, `leben` 800, `bildlook` 850, `hud` 950. Dazwischen: `wetterlage` 870,
+  `kontor` 880 (mit allen `KT.hooks`), `karte` 890, `handy` 895, `stimmen` 905 (4/s), `zeitung` 906 (4/s),
+  `unterhaltung-abstand` 907 (1/s). Neue Module melden sich so an, statt eigene Schleifen oder Timer zu starten.
+  Ein Fehler in einem System wird gemeldet, hält das Spiel aber nicht an. Taste P zeigt die teuersten Systeme,
+  `vespera.systeme.kosten()` in der Konsole ebenso.
+- `src/einstellungen.js`: Qualitätsstufe Niedrig/Mittel/Hoch (Taste K im Kreis, `?qualitaet=`), alle Merkmal-Schalter
+  in `MERKMALE` mit `an(name)`. Adresse (`?kino=aus`) vor eigener Wahl im Pausenmenü (Gruppe „Grafik und Leben im
+  Einzelnen“) vor der Stufe. Mittel lässt Glas-Spiegelung, weiche Lichtschatten, Lichtkegel, Nebelschwaden,
+  Nordlicht im Wasser und Raumspiegel weg; Hoch und Niedrig bauen wie vorher.
+
 **Neuaufbau Schritt 1: Messlatte.** Ein Befehl für alle Prüfungen, ohne zweites Terminal (der Server läuft im Prozess,
 three.js kommt aus `node_modules`):
 

@@ -1,6 +1,7 @@
 import { T, U, scene, camera, LOW } from './core.js';
 import { cars } from './airships.js';
 import { DRIVE } from './eating.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
 /* =====================================================================
    V38 · SCHEINWERFERKEGEL DER AUTOMOBILE
@@ -9,7 +10,7 @@ import { DRIVE } from './eating.js';
    Draw Calls: je ein InstancedMesh für Kegel und Bodenlicht, die Lage der Wagen (x, y, z, Kurs) kommt je Bild als Attribut.
    Die Shader sind klein (keine Schleifen, keine Texturen).
    ===================================================================== */
-export const CARL = { n: LOW ? 8 : 24, v124: new URLSearchParams(location.search).get('autolicht') !== 'alt', halo: null, brk: null, cones: null, pools: null, attr: null, t: 0, wetOn: new URLSearchParams(location.search).get('nassglanz') !== 'aus', wet: null };
+export const CARL = { n: LOW ? 8 : 24, v124: an('autolicht'), halo: null, brk: null, cones: null, pools: null, attr: null, t: 0, wetOn: an('nassglanz'), wet: null };
 const _d = new Float32Array(64), _c = [];
 export function buildCarLights() {
   const n = CARL.n, attr = CARL.attr = new T.InstancedBufferAttribute(new Float32Array(n * 4).fill(-1000), 4); attr.setUsage(T.DynamicDrawUsage);

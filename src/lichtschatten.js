@@ -16,8 +16,9 @@ import { player } from './player.js';
 import { DRIVE } from './eating.js';
 import { parked } from './serpentine.js';
 import { VERDECKUNG } from './verdeckung.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const LS = { on: new URLSearchParams(location.search).get('lichtschatten') !== 'aus', mesh: null, aA: null, grid: null, gridN: -1, n: 0 };
+export const LS = { on: an('lichtschatten'), mesh: null, aA: null, grid: null, gridN: -1, n: 0 };
 const N = MOBILE || LOW ? 40 : 96, CELL = 16, R = 13, R2 = R * R;
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _p = new T.Vector3(), _s = new T.Vector3(), _Y = new T.Vector3(0, 1, 0);
 

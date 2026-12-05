@@ -34,8 +34,9 @@ import { aweEnd } from './awe.js';
 import { playing, paused } from './input.js';
 import { DRIVE } from './eating.js';
 import { shared } from './core.js';
+import { an } from './einstellungen.js';   // Neuaufbau Schritt 2
 
-export const ABLAEUFE = typeof location === 'undefined' || new URLSearchParams(location.search).get('ablaeufe') !== 'aus';
+export const ABLAEUFE = an('ablaeufe');
 export const AB = { ready: false, tickT: 0.21, shelter: [], shop: [], stop: [], help: [], n: { shelter: 0, shop: 0, enter: 0, stop: 0, board: 0, help: 0 }, shopT: 3, stopT: 5 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const near2 = (pd, x, z) => { const e = pd.a.m.elements; return (e[12] - x) ** 2 + (e[14] - z) ** 2; };

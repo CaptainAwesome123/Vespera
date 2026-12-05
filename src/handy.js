@@ -38,6 +38,7 @@ import { layers } from './chunks.js';
 import { pedCrowd } from './serpentine.js';
 import { HQ } from './people-model.js';
 import { composer } from './bloom.js';
+import { system } from './systeme.js';   // Neuaufbau Schritt 2
 
 const HD_Q = new URLSearchParams(location.search);
 export const HANDY = {
@@ -265,12 +266,11 @@ function hdGovern(dt) {
 }
 
 /* ---------- Start ---------- */
-let hdT = 0;
-function hdLoop(now) {
-  const dt = Math.min(0.5, (now - hdT) / 1000 || 0); hdT = now;
+// Neuaufbau Schritt 2: läuft als System 'handy' im Bild statt in einer eigenen Schleife
+function hdLoop(raw) {
+  const dt = Math.min(0.5, raw);
   if (HANDY.ui) hdUpdateUI(dt);
   if (HANDY.gov && playing) hdGovern(dt);
-  requestAnimationFrame(hdLoop);
 }
 export function startHandy() {
   if (HD_Q.get('lab')) return;
@@ -278,7 +278,7 @@ export function startHandy() {
   HANDY.gov = MOBILE || HD_Q.has('handy');
   HANDY.base = MOBILE ? 1 : 0;
   if (HANDY.ui) hdBuild();
-  if (HANDY.ui || HANDY.gov) requestAnimationFrame(hdLoop);
+  if (HANDY.ui || HANDY.gov) system('handy', (d, rd, t, raw) => hdLoop(raw), { prio: 895 });
   window.vesperaHandy = HANDY;
 }
 setTimeout(startHandy, 0);
