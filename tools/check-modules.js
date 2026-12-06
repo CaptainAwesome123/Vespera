@@ -22,6 +22,10 @@ function load(f) {
       else if (d.type === 'ClassDeclaration') m.exports[d.id.name] = 'class';
       else for (const dc of d.declarations) (function pat(p) { if (p.type === 'Identifier') m.exports[p.name] = d.kind; else if (p.type === 'ObjectPattern') p.properties.forEach(pr => pat(pr.value || pr.argument)); else if (p.type === 'ArrayPattern') p.elements.forEach(e => e && pat(e)); else if (p.type === 'AssignmentPattern') pat(p.left); })(dc.id);
     }
+    // Neuaufbau Schritt 8: export { a } (from './x.js') und export * zählen als vorhandene Exporte
+    else if (n.type === 'ExportNamedDeclaration') { for (const sp of n.specifiers) m.exports[sp.exported.name] = m.exports[sp.exported.name] || 'reexport'; if (n.source && n.source.value.startsWith('.')) m.deps.push(path.posix.normalize(path.posix.join(path.posix.dirname(f), n.source.value))); }
+    else if (n.type === 'ExportAllDeclaration') m.exportAll = true;
+    else if (n.type === 'ExportDefaultDeclaration') m.exports.default = 'default';
   }
   for (const d of m.deps) load(d);
   return m;
@@ -118,3 +122,11 @@ for (const f of order) {
 }
 console.log('free names:', free);
 if (bad || free) process.exit(1);
+// Neuaufbau Schritt 8: jeder importierte Name muss im Zielmodul exportiert sein (sonst bricht der Browser das Laden ab)
+let missing = 0;
+for (const f in mods) for (const [local, im] of Object.entries(mods[f].imported)) {
+  const t = mods[im.from]; if (!t || t.exportAll || im.name in t.exports) continue;
+  console.log('MISSING EXPORT', f, local, '<-', im.from, im.name); missing++;
+}
+console.log('missing exports:', missing);
+if (missing) process.exitCode = 1;
